@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kompound — Flexi Cap Funds</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root{--tp:#0a0f0c;--ts:#2d3830;--tt:#556259;--tm:#8a9990;--g50:#f0fdf4;--g100:#dcfce7;--g200:#bbf7d0;--g300:#86efac;--g500:#22c55e;--g600:#16a34a;--g700:#15803d;--g800:#166534;--bg:#f8faf9;--glass:rgba(255,255,255,0.55);--glass-s:rgba(255,255,255,0.8);--gb:rgba(0,0,0,0.05);--gbb:rgba(0,0,0,0.07)}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ts);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.015'/%3E%3C/svg%3E");pointer-events:none;z-index:9999}
+.blob{position:fixed;border-radius:50%;pointer-events:none;z-index:0}.b1{width:800px;height:700px;top:-350px;right:-200px;background:radial-gradient(ellipse,rgba(187,247,208,0.18) 0%,transparent 70%)}.b2{width:600px;height:500px;bottom:-100px;left:-250px;background:radial-gradient(ellipse,rgba(209,250,229,0.12) 0%,transparent 65%)}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 40px;display:flex;align-items:center;justify-content:space-between;background:var(--glass-s);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-bottom:1px solid rgba(0,0,0,0.04)}
+.n-logo{display:flex;align-items:center;gap:9px}.n-logo span{font-family:'Outfit',sans-serif;font-weight:800;font-size:19px;color:var(--tp);letter-spacing:-0.7px}
+.n-links{display:flex;align-items:center;gap:28px}.n-links a{font-size:14px;font-weight:500;color:var(--tt);text-decoration:none;transition:color 0.2s}.n-links a:hover{color:var(--tp)}.n-links a.active{color:var(--g700);font-weight:600}
+
+/* ═══ EXPLORE DROPDOWN ═══ */
+.n-explore{position:relative}
+.n-explore-label{font-size:14px;font-weight:500;color:var(--tt);cursor:pointer;display:flex;align-items:center;gap:5px;transition:color 0.2s}
+.n-explore-label:hover{color:var(--tp)}
+.n-explore-label svg{transition:transform 0.2s}
+.n-explore:hover .n-explore-label svg{transform:rotate(180deg)}
+.n-explore-drop{position:absolute;top:100%;left:50%;transform:translateX(-50%);padding-top:10px;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.n-explore:hover .n-explore-drop{opacity:1;pointer-events:auto}
+.n-explore-menu{background:rgba(255,255,255,0.95);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid rgba(0,0,0,0.07);border-radius:16px;padding:8px;min-width:220px;box-shadow:0 8px 32px rgba(0,0,0,0.1)}
+.n-explore-menu a{display:block;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:500;color:var(--ts);text-decoration:none;transition:all 0.15s}
+.n-explore-menu a:hover{background:rgba(240,253,244,0.5);color:#166534}
+.n-explore-menu a.exp-active{background:rgba(240,253,244,0.4);color:#15803d;font-weight:600}
+.n-explore-menu a span{display:block;font-size:11px;color:#8a9990;font-weight:400;margin-top:2px}
+.n-cta{padding:9px 20px;border-radius:100px;background:var(--tp);color:#fff !important;font-family:'Outfit',sans-serif;font-weight:600;font-size:13px;transition:all 0.2s;text-decoration:none}.n-cta:hover{background:var(--g800)}
+.wrap{max-width:960px;margin:0 auto;padding:100px 32px 80px;position:relative;z-index:1}
+.page-head{text-align:center;margin-bottom:40px}.page-cat{font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--g600);margin-bottom:12px}
+.page-title{font-family:'Outfit',sans-serif;font-weight:300;font-size:clamp(28px,4vw,40px);color:var(--tt);letter-spacing:-1.5px;line-height:1.2;margin-bottom:12px}.page-title strong{font-weight:800;color:var(--tp)}
+.page-sub{font-size:15px;color:var(--tt);line-height:1.7;max-width:600px;margin:0 auto}
+.pool-wrap{position:relative;border-radius:24px;overflow:hidden;background:var(--glass-s);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid var(--gbb);box-shadow:0 2px 8px rgba(0,0,0,0.02),0 16px 48px rgba(0,0,0,0.06)}
+.pool-svg{display:block;width:100%}
+.pool-stat{display:flex;align-items:center;justify-content:center;gap:36px;padding:20px 24px;border-top:1px solid rgba(0,0,0,0.04);background:rgba(255,255,255,0.4)}
+.ps-item{text-align:center}.ps-num{font-family:'Outfit',sans-serif;font-weight:900;font-size:28px;letter-spacing:-1px}.ps-num.green{color:var(--g700)}.ps-num.muted{color:var(--tt)}.ps-label{font-size:12px;color:var(--tm);margin-top:2px}
+.pool-footer{padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid rgba(0,0,0,0.03)}
+.pf-text{font-size:14px;color:var(--ts);line-height:1.65;max-width:560px}.pf-text strong{color:var(--tp);font-weight:600}
+.replay-btn{padding:9px 22px;border-radius:100px;border:1.5px solid var(--gbb);background:var(--glass);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;color:var(--tt);cursor:pointer;transition:all 0.2s}.replay-btn:hover{border-color:var(--g500);background:var(--g50);color:var(--g800)}
+.insight-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.insight{padding:24px 26px;border-radius:20px;background:var(--glass-s);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--gbb)}
+.insight-label{font-family:'Outfit',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--g600);margin-bottom:10px}
+.insight-text{font-size:14px;color:var(--ts);line-height:1.7}.insight-text strong{color:var(--tp)}
+.table-section{margin-top:36px}.table-head{text-align:center;margin-bottom:20px}
+.table-title{font-family:'Outfit',sans-serif;font-weight:300;font-size:clamp(22px,3vw,30px);color:var(--tt);letter-spacing:-1px;line-height:1.25;margin-bottom:8px}.table-title strong{font-weight:800;color:var(--tp)}
+.table-sub{font-size:14px;color:var(--tt);line-height:1.6}
+.ft{width:100%;border-collapse:separate;border-spacing:0;background:var(--glass-s);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--gbb);border-radius:20px;overflow:hidden}
+.ft thead th{padding:12px 14px;font-family:'Outfit',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);text-align:left;border-bottom:1px solid rgba(0,0,0,0.05);background:rgba(0,0,0,0.015)}
+.ft thead th:not(:first-child){text-align:center}
+.ft tbody tr{transition:background 0.15s}.ft tbody tr:hover{background:rgba(240,253,244,0.2)}
+.ft tbody td{padding:10px 14px;font-size:13px;color:var(--ts);border-bottom:1px solid rgba(0,0,0,0.03)}.ft tbody td:not(:first-child){text-align:center;font-family:'Outfit',sans-serif;font-weight:600;font-size:13px}
+.ft tbody tr:last-child td{border-bottom:none}
+.ft-name{font-weight:600;color:var(--tp)}.ft-idx{background:rgba(240,253,244,0.3)}.ft-idx td{color:var(--g700) !important;font-weight:700 !important}.ft-idx .ft-name{color:var(--g700)}
+.ft-bar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.ft-pos{color:var(--g700)}.ft-neg{color:#b45555}.ft-na{color:var(--tm);font-weight:400 !important;font-style:italic}
+.login-gate{margin-top:32px;text-align:center;padding:40px 28px;border-radius:20px;background:var(--glass-s);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--gbb)}
+.lg-icon{width:48px;height:48px;border-radius:14px;background:var(--g50);border:1.5px solid var(--g200);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.lg-title{font-family:'Outfit',sans-serif;font-weight:800;font-size:20px;color:var(--tp);letter-spacing:-0.5px;margin-bottom:8px}
+.lg-text{font-size:14px;color:var(--tt);line-height:1.65;max-width:440px;margin:0 auto 20px}
+.lg-btn{display:inline-block;padding:12px 32px;border-radius:100px;background:var(--tp);color:#fff;font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;border:none;cursor:pointer;transition:all 0.2s;text-decoration:none}.lg-btn:hover{background:var(--g800)}
+.lg-small{font-size:12px;color:var(--tm);margin-top:12px}
+.source-note{text-align:center;margin-top:20px;font-size:11px;color:var(--tm)}
+.tip{position:fixed;padding:14px 20px;border-radius:14px;background:var(--tp);color:#fff;font-size:12px;font-family:'DM Sans',sans-serif;pointer-events:none;z-index:100;opacity:0;transition:opacity 0.15s;white-space:pre-line;line-height:1.55;max-width:280px;box-shadow:0 8px 32px rgba(0,0,0,0.25)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes bubbleUp{0%{transform:translateY(0);opacity:0.35}100%{transform:translateY(-70px);opacity:0}}
+@keyframes waveShift{0%{transform:translateX(0)}100%{transform:translateX(-200px)}}
+@keyframes labelFade{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){.wrap{padding:80px 16px 60px}.pool-stat{gap:16px;flex-wrap:wrap}.pool-footer{flex-direction:column;align-items:flex-start}.insight-row{grid-template-columns:1fr}nav{padding:12px 16px}.n-links a:not(.active):not(.n-cta){display:none}.ft{font-size:12px}.ft thead th,.ft tbody td{padding:9px 8px}.ft-bar{display:none}}
+
+/* ═══ FLOATING ASK BUTTON ═══ */
+.ask-float{position:fixed;bottom:24px;right:24px;z-index:90;display:flex;align-items:center;gap:8px;padding:12px 20px;border-radius:100px;background:#0a0f0c;color:#fff;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.2),0 0 0 1px rgba(34,197,94,0.15);transition:all 0.25s;cursor:pointer;letter-spacing:-0.2px}
+.ask-float:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,0.25),0 0 0 1px rgba(34,197,94,0.3);background:#166534}
+.ask-float svg{flex-shrink:0}
+@media(max-width:768px){.ask-float{bottom:16px;right:16px;padding:10px 16px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<nav>
+  <div class="n-logo"><svg viewBox="0 0 44 44" width="26" height="26" fill="none"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg><span>Kompound</span></div>
+  <div class="n-links">
+    <div class="n-explore">
+      <div class="n-explore-label">Explore <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="n-explore-drop">
+        <div class="n-explore-menu">
+          <a href="kompound-pool.html">Large Cap<span>2 of 26 beat the index</span></a>
+          <a href="kompound-pool-midcap.html">Mid Cap<span>11 of 14 beat the index</span></a>
+          <a href="kompound-pool-smallcap.html">Small Cap<span>19 of 22 beat the index</span></a>
+          <a href="kompound-pool-flexicap.html" class="exp-active">Flexi Cap<span>17 of 23 beat the index</span></a>
+        </div>
+      </div>
+    </div>
+    <a href="/" class="n-cta">Home</a>
+  </div>
+</nav>
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-cat">Flexi cap funds · 5 year performance</div>
+    <div class="page-title">Flexi cap gives fund managers the most freedom.<br><strong>Most of them have used it well.</strong></div>
+    <div class="page-sub">Flexi cap funds can invest across large, mid, and small caps without restriction. That flexibility has helped most of them beat the Nifty 500 index over 5 years — but the spread between the best and worst is the widest of any category.</div>
+  </div>
+
+  <div class="pool-wrap">
+    <svg class="pool-svg" id="poolSvg" viewBox="0 0 680 480"></svg>
+    <div class="pool-stat">
+      <div class="ps-item"><div class="ps-num green" id="aboveNum">17</div><div class="ps-label">above the waterline</div></div>
+      <div class="ps-item"><div class="ps-num muted" id="belowNum">6</div><div class="ps-label">sinking below it</div></div>
+      <div class="ps-item"><div class="ps-num green">15.0%</div><div class="ps-label">Nifty 500 TRI return</div></div>
+      <div class="ps-item"><div class="ps-num green">0.10%</div><div class="ps-label">index fund fee</div></div>
+    </div>
+    <div class="pool-footer">
+      <div class="pf-text" id="footerText"><strong>17 out of 23 funds</strong> with 5-year track records stayed above water. Flexi cap's freedom to move across market caps has worked in investors' favour — but the gap between the best and worst is over 8% per year.</div>
+      <button class="replay-btn" onclick="replay()">Watch again</button>
+    </div>
+  </div>
+
+  <div class="insight-row">
+    <div class="insight">
+      <div class="insight-label">Why flexi cap has done well</div>
+      <div class="insight-text"><strong>Freedom to move is a genuine advantage.</strong> When large caps get expensive, a flexi cap manager can shift to mid and small caps. When small caps correct, they can move to safety. This flexibility means they're not stuck in one segment — and over the last 5 years, that tactical shifting has added real value for most funds in this category.</div>
+    </div>
+    <div class="insight">
+      <div class="insight-label">The widest spread of any category</div>
+      <div class="insight-text"><strong>HDFC Flexi Cap delivered 21.6% while SBI managed just 13.2%.</strong> That's 8.4% per year of difference — the widest gap of any category we track. On ₹10 lakh over 5 years, that's the difference between ₹26.7 lakh and ₹18.6 lakh. The freedom that helps the best managers also lets the weaker ones make bigger mistakes.</div>
+    </div>
+  </div>
+
+  <div class="table-section">
+    <div class="table-head">
+      <div class="table-title">All flexi cap funds, <strong>side by side.</strong></div>
+      <div class="table-sub">Sorted by 5-year return. Newer funds without 5-year data are listed below with their available returns.</div>
+    </div>
+    <table class="ft" id="fundTable"></table>
+  </div>
+
+  <div class="login-gate">
+    <div class="lg-icon"><svg viewBox="0 0 44 44" width="24" height="24" fill="none"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg></div>
+    <div class="lg-title">Want to go deeper into any fund?</div>
+    <div class="lg-text">Sign up for free to see detailed analysis — portfolio composition across market caps, sector exposure, earnings quality, and how each fund shifts its allocation over time.</div>
+    <a class="lg-btn" href="#">Sign up for free</a>
+    <div class="lg-small">No credit card needed. See everything with just your email.</div>
+  </div>
+
+  <div class="source-note">Returns as of Jan 2026 · Source: AMFI, fund factsheets · All returns are CAGR, direct plan, growth option · Benchmark: Nifty 500 TRI</div>
+</div>
+<div class="tip" id="tooltip"></div>
+
+<script>
+var F=[
+{n:'HDFC Flexi Cap',r:21.6,e:0.68},
+{n:'Quant Flexi Cap',r:21.6,e:0.65},
+{n:'BOI Flexi Cap',r:21.1,e:0.56},
+{n:'JM Flexi Cap',r:19.2,e:0.65},
+{n:'PPFAS Flexi Cap',r:18.6,e:0.63},
+{n:'Edelweiss Flexi Cap',r:17.4,e:0.43},
+{n:'Franklin India Flexi Cap',r:17.3,e:0.89},
+{n:'PGIM India Flexi Cap',r:17.0,e:0.88},
+{n:'HSBC Flexi Cap',r:16.7,e:1.17},
+{n:'Baroda BNP Flexi Cap',r:16.2,e:0.72},
+{n:'Bandhan Flexi Cap',r:16.0,e:1.14},
+{n:'ABSL Flexi Cap',r:15.8,e:0.86},
+{n:'Kotak Flexi Cap',r:15.7,e:0.59},
+{n:'Canara Robeco Flexi Cap',r:15.5,e:0.53},
+{n:'Mahindra Manulife Flexi Cap',r:15.3,e:0.48},
+{n:'Union Flexi Cap',r:15.0,e:0.92},
+{n:'DSP Flexi Cap',r:15.0,e:0.61},
+{n:'LIC MF Flexi Cap',r:14.5,e:0.85},
+{n:'UTI Flexi Cap',r:14.2,e:0.89},
+{n:'Tata Flexi Cap',r:14.0,e:0.62},
+{n:'ITI Flexi Cap',r:14.0,e:0.85},
+{n:'Motilal Oswal Flexi Cap',r:13.8,e:0.87},
+{n:'SBI Flexi Cap',r:13.2,e:0.64}
+];
+
+var F_NO5Y=[
+{n:'ICICI Pru Flexi Cap',r1:19.8,r3:21.1,e:0.77},
+{n:'Invesco India Flexi Cap',r1:-1.9,r3:22.0,e:0.70},
+{n:'WhiteOak Capital Flexi Cap',r1:2.1,r3:19.8,e:0.42},
+{n:'Nippon India Flexi Cap',r1:8.5,r3:18.5,e:0.78},
+{n:'Sundaram Flexi Cap',r1:13.9,r3:18.0,e:0.72},
+{n:'Helios Flexi Cap',r1:15.0,r3:null,e:0.72},
+{n:'NJ Flexi Cap',r1:12.0,r3:null,e:0.52}
+];
+
+var IDX=15.0;
+var tip=document.getElementById('tooltip');
+function showTip(ev,t){tip.textContent=t;tip.style.opacity='1';tip.style.left=Math.min(ev.clientX+14,window.innerWidth-290)+'px';tip.style.top=(ev.clientY-80)+'px'}
+function hideTip(){tip.style.opacity='0'}
+
+function renderPool(){
+  var svg=document.getElementById('poolSvg');
+  var ab=F.filter(function(f){return f.r>=IDX});
+  var bl=F.filter(function(f){return f.r<IDX});
+  ab.sort(function(a,b){return b.r-a.r});
+  bl.sort(function(a,b){return b.r-a.r});
+
+  var W=680,H=480,WL=260,mA=40,mB=440;
+  var mxR=Math.max.apply(null,F.map(function(f){return f.r}));
+  var mnR=Math.min.apply(null,F.map(function(f){return f.r}));
+
+  function yP(r){
+    if(r>=IDX){var a=r-IDX;var mxA=mxR-IDX+0.3;var p=a/mxA;var c=Math.pow(p,2);return WL-30-c*(WL-mA-30)}
+    else{var d=IDX-r;var mD=IDX-mnR+0.3;var p2=d/mD;var c2=Math.pow(p2,0.6);return WL+25+c2*(mB-WL-40)}
+  }
+
+  var h='';
+  h+='<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#15803d" stop-opacity="0.03"/><stop offset="40%" stop-color="#166534" stop-opacity="0.09"/><stop offset="100%" stop-color="#14532d" stop-opacity="0.18"/></linearGradient></defs>';
+  h+='<rect x="0" y="'+WL+'" width="'+W+'" height="'+(H-WL)+'" fill="url(#wg)"/>';
+
+  h+='<g style="animation:waveShift 5s linear infinite"><path d="';
+  for(var i=-200;i<=900;i+=40)h+=(i===-200?'M':'L')+i+','+(WL+Math.sin(i*0.03)*4);
+  h+='L900,'+(WL+8);for(var j=900;j>=-200;j-=40)h+='L'+j+','+(WL+6+Math.cos(j*0.035)*3);
+  h+='Z" fill="#22c55e" opacity="0.05"/></g>';
+
+  h+='<g style="animation:waveShift 7s linear infinite reverse"><path d="';
+  for(var k=-200;k<=900;k+=40)h+=(k===-200?'M':'L')+k+','+(WL-2+Math.cos(k*0.025)*3);
+  h+='L900,'+(WL+6);for(var l=900;l>=-200;l-=40)h+='L'+l+','+(WL+4+Math.sin(l*0.03)*2.5);
+  h+='Z" fill="#16a34a" opacity="0.04"/></g>';
+
+  h+='<rect x="0" y="'+(WL-1)+'" width="'+W+'" height="2" fill="#16a34a" opacity="0.15" rx="1"/>';
+
+  h+='<text x="'+W/2+'" y="30" text-anchor="middle" fill="#15803d" font-size="14" font-family="Outfit,sans-serif" font-weight="600" opacity="0.5">Beat the index over 5 years</text>';
+  h+='<text x="'+W/2+'" y="'+(H-16)+'" text-anchor="middle" fill="#556259" font-size="14" font-family="Outfit,sans-serif" font-weight="600" opacity="0.35">Trailed the index over 5 years</text>';
+
+  var ag=W/(ab.length+1);
+  ab.forEach(function(f,i){
+    var x=ag*(i+1),y=yP(f.r);
+    var d=(f.r-IDX).toFixed(1);
+    var rad=Math.min(18,10+parseFloat(d)*1.2);if(rad<10)rad=10;
+
+    h+='<g style="animation:bob 3s ease-in-out infinite;animation-delay:'+(i*0.18)+'s;cursor:pointer" ';
+    h+='onmouseenter="showTip(event,\''+f.n.replace(/'/g,"\\'")+
+      '\\n'+f.r.toFixed(1)+'% return (after '+f.e+'% fee)\\n+'+d+'% above the index\')" onmouseleave="hideTip()">';
+    h+='<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#16a34a" opacity="0.8" stroke="#86efac" stroke-width="2"/>';
+    h+='<text x="'+x+'" y="'+(y+1)+'" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="'+(rad>14?'10':'8')+'" font-weight="700" font-family="Outfit,sans-serif">+'+d+'%</text>';
+    h+='</g>';
+  });
+
+  var bg=W/(bl.length+1);
+  bl.forEach(function(f,i){
+    var x=bg*(i+1),y=yP(f.r);
+    var d=(f.r-IDX).toFixed(1);
+    var dp=Math.abs(parseFloat(d));var mD=Math.abs(mnR-IDX);
+    var op=Math.max(0.15,0.5-dp/mD*0.35);var rd=Math.max(5,10-dp/mD*5);
+
+    h+='<g class="sinker-g" style="opacity:0;cursor:pointer" data-delay="'+(400+i*100)+'" ';
+    h+='onmouseenter="showTip(event,\''+f.n.replace(/'/g,"\\'")+
+      '\\n'+f.r.toFixed(1)+'% return (after '+f.e+'% fee)\\n'+d+'% below the index\')" onmouseleave="hideTip()">';
+    h+='<circle cx="'+x+'" cy="'+y+'" r="'+rd+'" fill="#3d5a47" opacity="'+op+'" stroke="#8a9990" stroke-width="0.5" stroke-opacity="0.15"/>';
+    h+='</g>';
+
+    if(Math.random()>0.4){
+      h+='<circle cx="'+(x+Math.random()*10-5)+'" cy="'+y+'" r="'+(1.5+Math.random()*1.5)+'" fill="#86efac" opacity="0" style="animation:bubbleUp '+(2.5+Math.random()*2)+'s ease-in '+(3+Math.random()*5)+'s infinite"/>';
+    }
+  });
+
+  svg.innerHTML=h;
+  document.getElementById('aboveNum').textContent=ab.length;
+  document.getElementById('belowNum').textContent=bl.length;
+  setTimeout(triggerSink,100);
+}
+
+function triggerSink(){
+  document.querySelectorAll('.sinker-g').forEach(function(el){
+    var d=parseInt(el.dataset.delay);
+    setTimeout(function(){el.style.transition='opacity .3s ease, transform 1.1s cubic-bezier(.34,.8,.64,1)';el.style.opacity='1';el.style.transform='translateY(0)'},d);
+    el.style.transform='translateY(-200px)';el.style.opacity='0';
+  });
+}
+
+function replay(){
+  document.querySelectorAll('.sinker-g').forEach(function(el){el.style.transition='none';el.style.transform='translateY(-200px)';el.style.opacity='0'});
+  setTimeout(triggerSink,80);
+}
+
+renderPool();
+
+(function(){
+  var tbl=document.getElementById('fundTable');
+  var sorted=[].concat(F);sorted.sort(function(a,b){return b.r-a.r});
+
+  var h='<thead><tr><th>Fund name</th><th>5Y return</th><th>Expense ratio</th><th>vs Nifty 500 (15.0%)</th></tr></thead>';
+  h+='<tbody>';
+  h+='<tr class="ft-idx"><td class="ft-name">Nifty 500 Index Fund</td><td>15.0%</td><td>0.10%</td><td>\u2014 the benchmark \u2014</td></tr>';
+
+  sorted.forEach(function(f){
+    var diff=f.r-IDX;var diffStr=diff>=0?'+'+diff.toFixed(1)+'%':diff.toFixed(1)+'%';
+    var cls=diff>=0?'ft-pos':'ft-neg';
+    var barW=Math.min(Math.abs(diff)/7*60,60);var barColor=diff>=0?'#bbf7d0':'rgba(180,85,85,0.2)';
+    h+='<tr><td class="ft-name">'+f.n+'</td><td>'+f.r.toFixed(1)+'%</td><td style="color:var(--tm)">'+f.e.toFixed(2)+'%</td>';
+    h+='<td class="'+cls+'"><span class="ft-bar" style="width:'+barW+'px;background:'+barColor+'"></span>'+diffStr+'</td></tr>';
+  });
+
+  if(F_NO5Y.length>0){
+    h+='<tr><td colspan="4" style="padding:14px 14px;font-family:Outfit,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);background:rgba(0,0,0,0.015)">Without 5-year track record ('+F_NO5Y.length+' funds)</td></tr>';
+    h+='<tr style="background:rgba(0,0,0,0.015)"><th style="padding:10px 14px;font-family:Outfit,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);text-align:left;border-bottom:1px solid rgba(0,0,0,0.05)">Fund name</th><th style="padding:10px 14px;font-family:Outfit,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);text-align:center;border-bottom:1px solid rgba(0,0,0,0.05)">1Y return</th><th style="padding:10px 14px;font-family:Outfit,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);text-align:center;border-bottom:1px solid rgba(0,0,0,0.05)">3Y CAGR</th><th style="padding:10px 14px;font-family:Outfit,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);text-align:center;border-bottom:1px solid rgba(0,0,0,0.05)">Expense</th></tr>';
+    F_NO5Y.forEach(function(f){
+      var r1s=f.r1!==null?f.r1.toFixed(1)+'%':'\u2014';
+      var r3s=f.r3!==null?f.r3.toFixed(1)+'%':'\u2014';
+      var r1c=f.r1!==null?(f.r1>=14.9?'ft-pos':'ft-neg'):'ft-na';
+      var r3c=f.r3!==null?(f.r3>=15.0?'ft-pos':'ft-neg'):'ft-na';
+      h+='<tr><td class="ft-name">'+f.n+'</td><td class="'+r1c+'">'+r1s+'</td><td class="'+r3c+'">'+r3s+'</td><td style="color:var(--tm);text-align:center">'+f.e.toFixed(2)+'%</td></tr>';
+    });
+  }
+
+  h+='</tbody>';
+  tbl.innerHTML=h;
+})();
+</script>
+
+<a class="ask-float" href="kompound-intelligence.html">
+  <svg viewBox="0 0 48 48" width="16" height="16" fill="none"><path d="M4 44C4 44 14 42 22 32C30 22 34 14 40 8" stroke="#86efac" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="6" r="3.5" fill="#22c55e"/></svg>
+  Ask Kompound
+</a>
+</body>
+</html>

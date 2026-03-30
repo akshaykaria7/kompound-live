@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kompound — Mid Cap Funds</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tp:#0a0f0c;--ts:#2d3830;--tt:#556259;--tm:#8a9990;
+  --g50:#f0fdf4;--g100:#dcfce7;--g200:#bbf7d0;--g300:#86efac;
+  --g500:#22c55e;--g600:#16a34a;--g700:#15803d;--g800:#166534;
+  --bg:#f8faf9;
+  --glass:rgba(255,255,255,0.55);--glass-s:rgba(255,255,255,0.8);
+  --gb:rgba(0,0,0,0.05);--gbb:rgba(0,0,0,0.07);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ts);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.015'/%3E%3C/svg%3E");pointer-events:none;z-index:9999}
+.blob{position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+.b1{width:800px;height:700px;top:-350px;right:-200px;background:radial-gradient(ellipse,rgba(187,247,208,0.18) 0%,transparent 70%)}
+.b2{width:600px;height:500px;bottom:-100px;left:-250px;background:radial-gradient(ellipse,rgba(209,250,229,0.12) 0%,transparent 65%)}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 40px;display:flex;align-items:center;justify-content:space-between;background:var(--glass-s);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-bottom:1px solid rgba(0,0,0,0.04)}
+.n-logo{display:flex;align-items:center;gap:9px}
+.n-logo span{font-family:'Outfit',sans-serif;font-weight:800;font-size:19px;color:var(--tp);letter-spacing:-0.7px}
+.n-links{display:flex;align-items:center;gap:28px}
+.n-links a{font-size:14px;font-weight:500;color:var(--tt);text-decoration:none;transition:color 0.2s}
+.n-links a:hover{color:var(--tp)}
+.n-links a.active{color:var(--g700);font-weight:600}
+
+/* ═══ EXPLORE DROPDOWN ═══ */
+.n-explore{position:relative}
+.n-explore-label{font-size:14px;font-weight:500;color:var(--tt);cursor:pointer;display:flex;align-items:center;gap:5px;transition:color 0.2s}
+.n-explore-label:hover{color:var(--tp)}
+.n-explore-label svg{transition:transform 0.2s}
+.n-explore:hover .n-explore-label svg{transform:rotate(180deg)}
+.n-explore-drop{position:absolute;top:100%;left:50%;transform:translateX(-50%);padding-top:10px;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.n-explore:hover .n-explore-drop{opacity:1;pointer-events:auto}
+.n-explore-menu{background:rgba(255,255,255,0.95);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid rgba(0,0,0,0.07);border-radius:16px;padding:8px;min-width:220px;box-shadow:0 8px 32px rgba(0,0,0,0.1)}
+.n-explore-menu a{display:block;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:500;color:var(--ts);text-decoration:none;transition:all 0.15s}
+.n-explore-menu a:hover{background:rgba(240,253,244,0.5);color:#166534}
+.n-explore-menu a.exp-active{background:rgba(240,253,244,0.4);color:#15803d;font-weight:600}
+.n-explore-menu a span{display:block;font-size:11px;color:#8a9990;font-weight:400;margin-top:2px}
+.n-cta{padding:9px 20px;border-radius:100px;background:var(--tp);color:#fff !important;font-family:'Outfit',sans-serif;font-weight:600;font-size:13px;transition:all 0.2s;text-decoration:none}
+.n-cta:hover{background:var(--g800)}
+
+.wrap{max-width:960px;margin:0 auto;padding:100px 32px 80px;position:relative;z-index:1}
+.page-head{text-align:center;margin-bottom:40px}
+.page-cat{font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--g600);margin-bottom:12px}
+.page-title{font-family:'Outfit',sans-serif;font-weight:300;font-size:clamp(28px,4vw,40px);color:var(--tt);letter-spacing:-1.5px;line-height:1.2;margin-bottom:12px}
+.page-title strong{font-weight:800;color:var(--tp)}
+.page-sub{font-size:15px;color:var(--tt);line-height:1.7;max-width:600px;margin:0 auto}
+
+.pool-wrap{position:relative;border-radius:24px;overflow:hidden;background:var(--glass-s);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid var(--gbb);box-shadow:0 2px 8px rgba(0,0,0,0.02),0 16px 48px rgba(0,0,0,0.06)}
+.pool-svg{display:block;width:100%}
+.pool-stat{display:flex;align-items:center;justify-content:center;gap:36px;padding:20px 24px;border-top:1px solid rgba(0,0,0,0.04);background:rgba(255,255,255,0.4)}
+.ps-item{text-align:center}
+.ps-num{font-family:'Outfit',sans-serif;font-weight:900;font-size:28px;letter-spacing:-1px}
+.ps-num.green{color:var(--g700)}.ps-num.muted{color:var(--tt)}
+.ps-label{font-size:12px;color:var(--tm);margin-top:2px}
+.pool-footer{padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid rgba(0,0,0,0.03)}
+.pf-text{font-size:14px;color:var(--ts);line-height:1.65;max-width:560px}
+.pf-text strong{color:var(--tp);font-weight:600}
+.replay-btn{padding:9px 22px;border-radius:100px;border:1.5px solid var(--gbb);background:var(--glass);font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;color:var(--tt);cursor:pointer;transition:all 0.2s}
+.replay-btn:hover{border-color:var(--g500);background:var(--g50);color:var(--g800)}
+
+.insight-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.insight{padding:24px 26px;border-radius:20px;background:var(--glass-s);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--gbb)}
+.insight-label{font-family:'Outfit',sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--g600);margin-bottom:10px}
+.insight-text{font-size:14px;color:var(--ts);line-height:1.7}
+.insight-text strong{color:var(--tp)}
+
+.table-section{margin-top:36px}
+.table-head{text-align:center;margin-bottom:20px}
+.table-title{font-family:'Outfit',sans-serif;font-weight:300;font-size:clamp(22px,3vw,30px);color:var(--tt);letter-spacing:-1px;line-height:1.25;margin-bottom:8px}
+.table-title strong{font-weight:800;color:var(--tp)}
+.table-sub{font-size:14px;color:var(--tt);line-height:1.6}
+
+.ft{width:100%;border-collapse:separate;border-spacing:0;background:var(--glass-s);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--gbb);border-radius:20px;overflow:hidden}
+.ft thead th{padding:12px 16px;font-family:'Outfit',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);text-align:left;border-bottom:1px solid rgba(0,0,0,0.05);background:rgba(0,0,0,0.015)}
+.ft thead th:not(:first-child){text-align:center}
+.ft tbody tr{transition:background 0.15s}
+.ft tbody tr:hover{background:rgba(240,253,244,0.2)}
+.ft tbody td{padding:11px 16px;font-size:13px;color:var(--ts);border-bottom:1px solid rgba(0,0,0,0.03)}
+.ft tbody td:not(:first-child){text-align:center;font-family:'Outfit',sans-serif;font-weight:600;font-size:13px}
+.ft tbody tr:last-child td{border-bottom:none}
+.ft-name{font-weight:600;color:var(--tp)}
+.ft-idx{background:rgba(240,253,244,0.3)}
+.ft-idx td{color:var(--g700) !important;font-weight:700 !important}
+.ft-idx .ft-name{color:var(--g700)}
+.ft-bar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.ft-pos{color:var(--g700)}.ft-neg{color:#b45555}
+.ft-na{color:var(--tm);font-weight:400 !important;font-style:italic}
+
+.login-gate{margin-top:32px;text-align:center;padding:40px 28px;border-radius:20px;background:var(--glass-s);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--gbb)}
+.lg-icon{width:48px;height:48px;border-radius:14px;background:var(--g50);border:1.5px solid var(--g200);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.lg-title{font-family:'Outfit',sans-serif;font-weight:800;font-size:20px;color:var(--tp);letter-spacing:-0.5px;margin-bottom:8px}
+.lg-text{font-size:14px;color:var(--tt);line-height:1.65;max-width:440px;margin:0 auto 20px}
+.lg-btn{display:inline-block;padding:12px 32px;border-radius:100px;background:var(--tp);color:#fff;font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;border:none;cursor:pointer;transition:all 0.2s;text-decoration:none}
+.lg-btn:hover{background:var(--g800)}
+.lg-small{font-size:12px;color:var(--tm);margin-top:12px}
+
+.source-note{text-align:center;margin-top:20px;font-size:11px;color:var(--tm)}
+
+.tip{position:fixed;padding:14px 20px;border-radius:14px;background:var(--tp);color:#fff;font-size:12px;font-family:'DM Sans',sans-serif;pointer-events:none;z-index:100;opacity:0;transition:opacity 0.15s;white-space:pre-line;line-height:1.55;max-width:280px;box-shadow:0 8px 32px rgba(0,0,0,0.25)}
+
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes bubbleUp{0%{transform:translateY(0);opacity:0.35}100%{transform:translateY(-70px);opacity:0}}
+@keyframes waveShift{0%{transform:translateX(0)}100%{transform:translateX(-200px)}}
+@keyframes labelFade{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}
+
+@media(max-width:700px){
+  .wrap{padding:80px 16px 60px}
+  .pool-stat{gap:20px;flex-wrap:wrap}
+  .pool-footer{flex-direction:column;align-items:flex-start}
+  .insight-row{grid-template-columns:1fr}
+  nav{padding:12px 16px}.n-links a:not(.active):not(.n-cta){display:none}
+  .ft{font-size:12px}.ft thead th,.ft tbody td{padding:9px 10px}.ft-bar{display:none}
+}
+
+/* ═══ FLOATING ASK BUTTON ═══ */
+.ask-float{position:fixed;bottom:24px;right:24px;z-index:90;display:flex;align-items:center;gap:8px;padding:12px 20px;border-radius:100px;background:#0a0f0c;color:#fff;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.2),0 0 0 1px rgba(34,197,94,0.15);transition:all 0.25s;cursor:pointer;letter-spacing:-0.2px}
+.ask-float:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,0.25),0 0 0 1px rgba(34,197,94,0.3);background:#166534}
+.ask-float svg{flex-shrink:0}
+@media(max-width:768px){.ask-float{bottom:16px;right:16px;padding:10px 16px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+
+<nav>
+  <div class="n-logo">
+    <svg viewBox="0 0 44 44" width="26" height="26" fill="none"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg>
+    <span>Kompound</span>
+  </div>
+  <div class="n-links">
+    <div class="n-explore">
+      <div class="n-explore-label">Explore <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="n-explore-drop">
+        <div class="n-explore-menu">
+          <a href="kompound-pool.html">Large Cap<span>2 of 26 beat the index</span></a>
+          <a href="kompound-pool-midcap.html" class="exp-active">Mid Cap<span>11 of 14 beat the index</span></a>
+          <a href="kompound-pool-smallcap.html">Small Cap<span>19 of 22 beat the index</span></a>
+          <a href="kompound-pool-flexicap.html">Flexi Cap<span>17 of 23 beat the index</span></a>
+        </div>
+      </div>
+    </div>
+    <a href="/" class="n-cta">Home</a>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="page-head">
+    <div class="page-cat">Mid cap funds · 5 year performance</div>
+    <div class="page-title">Mid caps tell a <strong>very different story.</strong></div>
+    <div class="page-sub">Unlike large caps where 92% of funds trail the index, mid cap is the one category where skilled fund managers have genuinely added value. But choosing the right one still matters a great deal.</div>
+  </div>
+
+  <div class="pool-wrap">
+    <svg class="pool-svg" id="poolSvg" viewBox="0 0 680 480"></svg>
+    <div class="pool-stat">
+      <div class="ps-item"><div class="ps-num green" id="aboveNum">11</div><div class="ps-label">above the waterline</div></div>
+      <div class="ps-item"><div class="ps-num muted" id="belowNum">3</div><div class="ps-label">sinking below it</div></div>
+      <div class="ps-item"><div class="ps-num green">20.9%</div><div class="ps-label">Nifty Midcap 150 return</div></div>
+      <div class="ps-item"><div class="ps-num green">0.37%</div><div class="ps-label">index fund fee</div></div>
+    </div>
+    <div class="pool-footer">
+      <div class="pf-text" id="footerText"><strong>11 out of 14 funds</strong> with 5-year track records stayed above water. In mid caps, active management has genuinely earned its keep — but picking the right fund still matters.</div>
+      <button class="replay-btn" onclick="replay()">Watch again</button>
+    </div>
+  </div>
+
+  <div class="insight-row">
+    <div class="insight">
+      <div class="insight-label">Why mid caps are different</div>
+      <div class="insight-text"><strong>Mid-cap companies are less researched than large caps.</strong> Fewer analysts cover them, information is slower to reach the market, and prices take longer to reflect reality. That's exactly the kind of inefficiency a skilled fund manager can exploit. In large caps, everyone knows everything — there's no edge to find. In mid caps, there's still an edge for the best managers.</div>
+    </div>
+    <div class="insight">
+      <div class="insight-label">The catch</div>
+      <div class="insight-text"><strong>Not all mid cap funds are equal.</strong> The gap between the best (Motilal Oswal at +3.7% above index) and the worst (Tata at -1.5% below) is over 5% per year. On ₹10 lakh over 5 years, that's the difference between ₹30.3 lakh and ₹24.7 lakh. Choosing well matters far more here than in large caps.</div>
+    </div>
+  </div>
+
+  <div class="table-section">
+    <div class="table-head">
+      <div class="table-title">All 27 mid cap funds, <strong>side by side.</strong></div>
+      <div class="table-sub">Funds with 5-year track records are sorted by return. Newer funds are listed separately below. The index sits at the top.</div>
+    </div>
+    <table class="ft" id="fundTable"></table>
+  </div>
+
+  <div class="login-gate">
+    <div class="lg-icon">
+      <svg viewBox="0 0 44 44" width="24" height="24" fill="none"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg>
+    </div>
+    <div class="lg-title">Want to go deeper into any fund?</div>
+    <div class="lg-text">Sign up for free to see detailed analysis — portfolio holdings, earnings quality, sector exposure, and how each fund's stock picks actually performed last quarter.</div>
+    <a class="lg-btn" href="#">Sign up for free</a>
+    <div class="lg-small">No credit card needed. See everything with just your email.</div>
+  </div>
+
+  <div class="source-note">Returns as of Jan 2026 · Source: AMFI, fund factsheets · All returns are CAGR, direct plan, growth option</div>
+</div>
+
+<div class="tip" id="tooltip"></div>
+
+<script>
+var F=[
+{n:'Motilal Oswal Midcap',r:24.6,e:0.77,has5y:true},
+{n:'Aditya Birla SL Midcap',r:23.8,e:0.65,has5y:true},
+{n:'HDFC Mid-Cap Opportunities',r:23.7,e:0.68,has5y:true},
+{n:'Nippon India Growth',r:23.7,e:0.67,has5y:true},
+{n:'Edelweiss Mid Cap',r:23.2,e:0.43,has5y:true},
+{n:'Mahindra Manulife Mid Cap',r:23.0,e:0.49,has5y:true},
+{n:'Invesco Midcap',r:22.6,e:0.55,has5y:true},
+{n:'ICICI Pru Midcap',r:21.9,e:0.67,has5y:true},
+{n:'Quant Mid Cap',r:21.8,e:0.71,has5y:true},
+{n:'Sundaram Mid Cap',r:21.1,e:0.66,has5y:true},
+{n:'Kotak Midcap',r:20.9,e:0.50,has5y:true},
+{n:'Union Mid Cap',r:20.4,e:0.72,has5y:true},
+{n:'HSBC Midcap',r:20.2,e:0.66,has5y:true},
+{n:'Tata Mid Cap Growth',r:19.4,e:0.55,has5y:true}
+];
+
+var F_NO5Y=[
+{n:'Whiteoak Capital Midcap',r1:23.8,r3:27.6,e:0.53,inception:'Aug 2022'},
+{n:'ITI Mid Cap',r1:24.0,r3:26.0,e:0.68,inception:'2019'},
+{n:'DSP Midcap',r1:23.5,r3:21.7,e:0.75,inception:'Nov 2006'},
+{n:'Baroda BNP Mid Cap',r1:21.7,r3:22.8,e:0.62,inception:'2020'},
+{n:'Bandhan Mid Cap',r1:20.5,r3:22.2,e:0.58,inception:'2019'},
+{n:'Canara Robeco Midcap',r1:21.8,r3:21.6,e:0.48,inception:'2019'},
+{n:'Axis Midcap',r1:20.5,r3:21.1,e:0.57,inception:'Jan 2013'},
+{n:'JM Mid Cap',r1:15.1,r3:24.2,e:0.66,inception:'2005'},
+{n:'LIC MF Midcap',r1:15.0,r3:21.4,e:0.60,inception:'2019'},
+{n:'UTI Mid Cap',r1:18.6,r3:17.9,e:0.92,inception:'2004'},
+{n:'SBI Magnum Midcap',r1:13.5,r3:17.3,e:0.66,inception:'Mar 2005'},
+{n:'Franklin India Prima',r1:15.0,r3:22.0,e:0.64,inception:'Nov 1993'},
+{n:'PGIM India Midcap',r1:15.6,r3:14.8,e:0.51,inception:'Dec 2013'}
+];
+
+var IDX=20.9;
+var tip=document.getElementById('tooltip');
+
+function showTip(ev,t){tip.textContent=t;tip.style.opacity='1';tip.style.left=Math.min(ev.clientX+14,window.innerWidth-290)+'px';tip.style.top=(ev.clientY-80)+'px'}
+function hideTip(){tip.style.opacity='0'}
+
+function renderPool(){
+  var svg=document.getElementById('poolSvg');
+  var ab=F.filter(function(f){return f.r>=IDX});
+  var bl=F.filter(function(f){return f.r<IDX});
+  ab.sort(function(a,b){return b.r-a.r});
+  bl.sort(function(a,b){return b.r-a.r});
+
+  var W=680,H=480,WL=280,mA=40,mB=440;
+  var mxR=Math.max.apply(null,F.map(function(f){return f.r}));
+  var mnR=Math.min.apply(null,F.map(function(f){return f.r}));
+
+  function yP(r){
+    if(r>=IDX){
+      var alpha=r-IDX;
+      var maxAlpha=mxR-IDX+0.3;
+      var p=alpha/maxAlpha;
+      var curved=Math.pow(p,2);
+      return WL-30-curved*(WL-mA-30);
+    } else {
+      var depth=IDX-r;
+      var maxDepth=IDX-mnR+0.3;
+      var p2=depth/maxDepth;
+      var curved2=Math.pow(p2,0.6);
+      return WL+25+curved2*(mB-WL-40);
+    }
+  }
+
+  var h='';
+  h+='<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1">';
+  h+='<stop offset="0%" stop-color="#15803d" stop-opacity="0.03"/>';
+  h+='<stop offset="40%" stop-color="#166534" stop-opacity="0.09"/>';
+  h+='<stop offset="100%" stop-color="#14532d" stop-opacity="0.18"/>';
+  h+='</linearGradient></defs>';
+
+  h+='<rect x="0" y="'+WL+'" width="'+W+'" height="'+(H-WL)+'" fill="url(#wg)"/>';
+
+  h+='<g style="animation:waveShift 5s linear infinite"><path d="';
+  for(var i=-200;i<=900;i+=40)h+=(i===-200?'M':'L')+i+','+(WL+Math.sin(i*0.03)*4);
+  h+='L900,'+(WL+8);
+  for(var j=900;j>=-200;j-=40)h+='L'+j+','+(WL+6+Math.cos(j*0.035)*3);
+  h+='Z" fill="#22c55e" opacity="0.05"/></g>';
+
+  h+='<g style="animation:waveShift 7s linear infinite reverse"><path d="';
+  for(var k=-200;k<=900;k+=40)h+=(k===-200?'M':'L')+k+','+(WL-2+Math.cos(k*0.025)*3);
+  h+='L900,'+(WL+6);
+  for(var l=900;l>=-200;l-=40)h+='L'+l+','+(WL+4+Math.sin(l*0.03)*2.5);
+  h+='Z" fill="#16a34a" opacity="0.04"/></g>';
+
+  h+='<rect x="0" y="'+(WL-1)+'" width="'+W+'" height="2" fill="#16a34a" opacity="0.15" rx="1"/>';
+
+  h+='<text x="'+W/2+'" y="30" text-anchor="middle" fill="#15803d" font-size="14" font-family="Outfit,sans-serif" font-weight="600" opacity="0.5">Beat the index over 5 years</text>';
+  h+='<text x="'+W/2+'" y="'+(H-16)+'" text-anchor="middle" fill="#556259" font-size="14" font-family="Outfit,sans-serif" font-weight="600" opacity="0.35">Trailed the index over 5 years</text>';
+
+  var ag=W/(ab.length+1);
+  ab.forEach(function(f,i){
+    var x=ag*(i+1),y=yP(f.r);
+    var d=(f.r-IDX).toFixed(1);
+    var fm=Math.round(f.e/0.37);
+    var shortN=f.n.replace(/ Mid-Cap/,'').replace(/ Mid Cap/,'').replace(/ Midcap/,'').replace(/ Opportunities/,'').replace(/ Growth/,' Gr').replace(' SL','');
+    h+='<g style="animation:bob 3s ease-in-out infinite;animation-delay:'+(i*0.25)+'s;cursor:pointer" ';
+    h+='onmouseenter="showTip(event,\''+f.n.replace(/'/g,"\\'")+
+      '\\n'+f.r.toFixed(1)+'% return (after '+f.e+'% fee)\\n+'+d+'% above the index\\nCharged '+fm+'x more than index fee\')" onmouseleave="hideTip()">';
+    var rad=d>2?18:d>1?15:12;
+    h+='<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#16a34a" opacity="0.8" stroke="#86efac" stroke-width="2"/>';
+    h+='<text x="'+x+'" y="'+(y+1)+'" text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="'+(rad>15?'11':'9')+'" font-weight="700" font-family="Outfit,sans-serif">+'+d+'%</text>';
+    h+='</g>';
+  });
+
+  var bg=W/(bl.length+1);
+  bl.forEach(function(f,i){
+    var x=bg*(i+1),y=yP(f.r);
+    var d=(f.r-IDX).toFixed(1);
+    var dp=Math.abs(parseFloat(d));
+    var mD=Math.abs(mnR-IDX);
+    var op=Math.max(0.15,0.5-dp/mD*0.35);
+    var rd=Math.max(5,10-dp/mD*5);
+    var fm=Math.round(f.e/0.37);
+
+    h+='<g class="sinker-g" style="opacity:0;cursor:pointer" data-delay="'+(400+i*100)+'" ';
+    h+='onmouseenter="showTip(event,\''+f.n.replace(/'/g,"\\'")+
+      '\\n'+f.r.toFixed(1)+'% return (after '+f.e+'% fee)\\n'+d+'% below the index\\nCharged '+fm+'x more than index fee\')" onmouseleave="hideTip()">';
+    h+='<circle cx="'+x+'" cy="'+y+'" r="'+rd+'" fill="#3d5a47" opacity="'+op+'" stroke="#8a9990" stroke-width="0.5" stroke-opacity="0.15"/>';
+    h+='</g>';
+
+    h+='<circle cx="'+(x+Math.random()*10-5)+'" cy="'+y+'" r="'+(1.5+Math.random()*1.5)+'" fill="#86efac" opacity="0" style="animation:bubbleUp '+(2.5+Math.random()*2)+'s ease-in '+(3+Math.random()*5)+'s infinite"/>';
+  });
+
+  svg.innerHTML=h;
+  document.getElementById('aboveNum').textContent=ab.length;
+  document.getElementById('belowNum').textContent=bl.length;
+  setTimeout(triggerSink,100);
+}
+
+function triggerSink(){
+  document.querySelectorAll('.sinker-g').forEach(function(el){
+    var d=parseInt(el.dataset.delay);
+    setTimeout(function(){el.style.transition='opacity .3s ease, transform 1.1s cubic-bezier(.34,.8,.64,1)';el.style.opacity='1';el.style.transform='translateY(0)'},d);
+    el.style.transform='translateY(-200px)';el.style.opacity='0';
+  });
+}
+
+function replay(){
+  document.querySelectorAll('.sinker-g').forEach(function(el){el.style.transition='none';el.style.transform='translateY(-200px)';el.style.opacity='0'});
+  setTimeout(triggerSink,80);
+}
+
+renderPool();
+
+(function(){
+  var tbl=document.getElementById('fundTable');
+  var sorted=[].concat(F);
+  sorted.sort(function(a,b){return b.r-a.r});
+
+  var h='<thead><tr><th>Fund name</th><th>5Y return</th><th>Expense ratio</th><th>vs Nifty Midcap 150 (20.9%)</th></tr></thead>';
+  h+='<tbody>';
+  h+='<tr class="ft-idx"><td class="ft-name">Nifty Midcap 150 Index Fund</td><td>20.9%</td><td>0.37%</td><td>\u2014 the benchmark \u2014</td></tr>';
+
+  sorted.forEach(function(f){
+    var diff=f.r-IDX;
+    var diffStr=diff>=0?'+'+diff.toFixed(1)+'%':diff.toFixed(1)+'%';
+    var cls=diff>=0?'ft-pos':'ft-neg';
+    var barW=Math.min(Math.abs(diff)/4*60,60);
+    var barColor=diff>=0?'#bbf7d0':'rgba(180,85,85,0.2)';
+    h+='<tr><td class="ft-name">'+f.n+'</td><td>'+f.r.toFixed(1)+'%</td><td style="color:var(--tm)">'+f.e.toFixed(2)+'%</td>';
+    h+='<td class="'+cls+'"><span class="ft-bar" style="width:'+barW+'px;background:'+barColor+'"></span>'+diffStr+'</td></tr>';
+  });
+
+  h+='<tr><td colspan="4" style="padding:14px 16px;font-family:Outfit,sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);background:rgba(0,0,0,0.015)">Without 5-year track record ('+F_NO5Y.length+' funds)</td></tr>';
+
+  h+='<tr style="background:rgba(0,0,0,0.015)"><th style="padding:10px 16px;font-family:Outfit,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);text-align:left;border-bottom:1px solid rgba(0,0,0,0.05)">Fund name</th><th style="padding:10px 16px;font-family:Outfit,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);text-align:center;border-bottom:1px solid rgba(0,0,0,0.05)">1Y return</th><th style="padding:10px 16px;font-family:Outfit,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);text-align:center;border-bottom:1px solid rgba(0,0,0,0.05)">3Y CAGR</th><th style="padding:10px 16px;font-family:Outfit,sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);text-align:center;border-bottom:1px solid rgba(0,0,0,0.05)">Expense ratio</th></tr>';
+
+  F_NO5Y.forEach(function(f){
+    var r1s=f.r1?f.r1.toFixed(1)+'%':'—';
+    var r3s=f.r3?f.r3.toFixed(1)+'%':'—';
+    var r1cls=f.r1?(f.r1>=16.6?'ft-pos':'ft-neg'):'ft-na';
+    var r3cls=f.r3?(f.r3>=23.5?'ft-pos':'ft-neg'):'ft-na';
+    h+='<tr><td class="ft-name">'+f.n+'<span style="font-weight:400;color:var(--tm);font-size:11px;margin-left:6px">'+f.inception+'</span></td>';
+    h+='<td class="'+r1cls+'">'+r1s+'</td>';
+    h+='<td class="'+r3cls+'">'+r3s+'</td>';
+    h+='<td style="color:var(--tm)">'+f.e.toFixed(2)+'%</td></tr>';
+  });
+
+  h+='</tbody>';
+  tbl.innerHTML=h;
+})();
+</script>
+
+<a class="ask-float" href="kompound-intelligence.html">
+  <svg viewBox="0 0 48 48" width="16" height="16" fill="none"><path d="M4 44C4 44 14 42 22 32C30 22 34 14 40 8" stroke="#86efac" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="6" r="3.5" fill="#22c55e"/></svg>
+  Ask Kompound
+</a>
+</body>
+</html>

@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kompound — Know your mutual funds</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tp:#0a0f0c;--ts:#2d3830;--tt:#556259;--tm:#8a9990;
+  --g50:#f0fdf4;--g100:#dcfce7;--g200:#bbf7d0;--g300:#86efac;
+  --g500:#22c55e;--g600:#16a34a;--g700:#15803d;--g800:#166534;
+  --r100:#fee2e2;--r600:#dc2626;--r700:#b91c1c;
+  --a100:#fef3c7;--a500:#f59e0b;--a600:#d97706;
+  --b100:#dbeafe;--b600:#2563eb;
+  --bg:#f8faf9;
+  --glass:rgba(255,255,255,0.55);
+  --glass-s:rgba(255,255,255,0.8);
+  --gb:rgba(0,0,0,0.05);--gbb:rgba(0,0,0,0.07);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ts);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.015'/%3E%3C/svg%3E");pointer-events:none;z-index:9999}
+.blob{position:fixed;border-radius:50%;pointer-events:none;z-index:0}
+.b1{width:800px;height:700px;top:-350px;right:-200px;background:radial-gradient(ellipse,rgba(187,247,208,0.18) 0%,transparent 70%)}
+.b2{width:600px;height:500px;bottom:-100px;left:-250px;background:radial-gradient(ellipse,rgba(209,250,229,0.12) 0%,transparent 65%)}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 40px;display:flex;align-items:center;justify-content:space-between;transition:all 0.3s}
+nav.scrolled{background:var(--glass-s);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-bottom:1px solid rgba(0,0,0,0.04);padding:12px 40px}
+.n-logo{display:flex;align-items:center;gap:9px}
+.n-logo span{font-family:'Outfit',sans-serif;font-weight:800;font-size:19px;color:var(--tp);letter-spacing:-0.7px}
+.n-links{display:flex;align-items:center;gap:28px}
+.n-links a{font-size:14px;font-weight:500;color:var(--tt);text-decoration:none;transition:color 0.2s}
+.n-links a:hover{color:var(--tp)}
+
+/* ═══ EXPLORE DROPDOWN ═══ */
+.n-explore{position:relative}
+.n-explore-label{font-size:14px;font-weight:500;color:var(--tt);cursor:pointer;display:flex;align-items:center;gap:5px;transition:color 0.2s}
+.n-explore-label:hover{color:var(--tp)}
+.n-explore-label svg{transition:transform 0.2s}
+.n-explore:hover .n-explore-label svg{transform:rotate(180deg)}
+.n-explore-drop{position:absolute;top:100%;left:50%;transform:translateX(-50%);padding-top:10px;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.n-explore:hover .n-explore-drop{opacity:1;pointer-events:auto}
+.n-explore-menu{background:rgba(255,255,255,0.95);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid rgba(0,0,0,0.07);border-radius:16px;padding:8px;min-width:220px;box-shadow:0 8px 32px rgba(0,0,0,0.1)}
+.n-explore-menu a{display:block;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:500;color:var(--ts);text-decoration:none;transition:all 0.15s}
+.n-explore-menu a:hover{background:rgba(240,253,244,0.5);color:#166534}
+.n-explore-menu a.exp-active{background:rgba(240,253,244,0.4);color:#15803d;font-weight:600}
+.n-explore-menu a span{display:block;font-size:11px;color:#8a9990;font-weight:400;margin-top:2px}
+
+.n-cta{padding:9px 20px;border-radius:100px;background:var(--tp);color:#fff !important;font-family:'Outfit',sans-serif;font-weight:600;font-size:13px;transition:all 0.2s;text-decoration:none}
+.n-cta:hover{background:var(--g800)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 40px;position:relative;z-index:1}
+
+/* ═══ HERO ═══ */
+.hero{padding:120px 0 60px;text-align:center}
+
+/* Live pulse */
+.live-bar{display:inline-flex;align-items:center;gap:10px;padding:10px 20px;border-radius:100px;background:var(--glass-s);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--gbb);margin-bottom:28px;box-shadow:0 2px 8px rgba(0,0,0,0.03);opacity:0;animation:fu .6s ease .2s forwards}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--g500);position:relative}
+.pulse-dot::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--g500);animation:lp 2s ease-out infinite}
+@keyframes lp{0%{transform:scale(0.8);opacity:0.8}100%{transform:scale(2.2);opacity:0}}
+.live-text{font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;color:var(--ts);letter-spacing:-0.1px}
+.live-count{font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;color:var(--g700)}
+
+.hero h1{font-family:'Outfit',sans-serif;font-weight:300;font-size:clamp(32px,4.5vw,48px);color:var(--tt);letter-spacing:-2px;line-height:1.15;margin-bottom:12px;opacity:0;animation:fu .6s ease .35s forwards}
+.hero h1 strong{font-weight:900;color:var(--tp)}
+.hero-sub{font-size:16px;color:var(--tt);line-height:1.7;max-width:540px;margin:0 auto 40px;opacity:0;animation:fu .6s ease .5s forwards}
+
+/* Category data table */
+.cat-table{max-width:820px;margin:0 auto;background:var(--glass-s);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid var(--gbb);border-radius:20px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.02),0 12px 40px rgba(0,0,0,0.05);opacity:0;animation:fu .7s ease .65s forwards}
+.cat-table-head{display:grid;grid-template-columns:1.4fr 1fr 0.8fr 1.2fr;padding:14px 28px;background:rgba(0,0,0,0.02);border-bottom:1px solid rgba(0,0,0,0.05);font-family:'Outfit',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm)}
+.cat-table-head span:not(:first-child){text-align:center}
+.cat-row{display:grid;grid-template-columns:1.4fr 1fr 0.8fr 1.2fr;padding:16px 28px;align-items:center;border-bottom:1px solid rgba(0,0,0,0.03);transition:background 0.15s}
+.cat-row:last-child{border-bottom:none}
+.cat-row:hover{background:rgba(240,253,244,0.2)}
+.cat-row-name{font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;color:var(--tp);letter-spacing:-0.2px}
+.cat-row-bench{font-size:12px;color:var(--tm);margin-top:2px}
+.cat-row-pct{text-align:center;font-family:'Outfit',sans-serif;font-weight:800;font-size:20px;letter-spacing:-0.5px}
+.cat-row-count{text-align:center;font-size:13px;color:var(--tt)}
+.cat-row-insight{text-align:center}
+.cat-row-pill{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:8px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:600}
+.cat-table-foot{padding:12px 28px;background:rgba(0,0,0,0.015);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--tm)}
+.cat-table-foot .pulse-sm{width:6px;height:6px;border-radius:50%;background:var(--g500);display:inline-block;margin-right:5px;animation:pulse 2.5s infinite}
+
+/* ═══ PERSISTENCE SECTION ═══ */
+.persist-section{padding:80px 0;text-align:center}
+.s-label{font-family:'Outfit',sans-serif;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--g600);margin-bottom:14px}
+.s-heading{font-family:'Outfit',sans-serif;font-weight:300;font-size:clamp(26px,3.5vw,36px);color:var(--tt);letter-spacing:-1.2px;line-height:1.25;margin-bottom:10px;max-width:640px;margin-left:auto;margin-right:auto}
+.s-heading strong{font-weight:800;color:var(--tp)}
+.s-text{font-size:15px;color:var(--tt);line-height:1.7;max-width:540px;margin-left:auto;margin-right:auto;margin-bottom:32px}
+
+.persist-card{background:var(--glass-s);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid var(--gbb);border-radius:24px;padding:36px 40px;box-shadow:0 2px 8px rgba(0,0,0,0.02),0 12px 40px rgba(0,0,0,0.05);position:relative;overflow:hidden;max-width:820px;margin:0 auto;text-align:left}
+.persist-card::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(187,247,208,0.1),transparent 65%);border-radius:50%;pointer-events:none}
+
+.persist-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:24px}
+.persist-col{text-align:center}
+.persist-year{font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;color:var(--tm);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+
+/* Dot grid */
+.dot-grid{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:80px;align-items:flex-start;padding:4px}
+.dot{width:8px;height:8px;border-radius:50%;transition:all 1s ease}
+.dot-on{background:var(--g500)}
+.dot-off{background:rgba(0,0,0,0.06)}
+.dot-faded{background:rgba(220,38,38,0.15)}
+
+.persist-num{font-family:'Outfit',sans-serif;font-weight:900;font-size:36px;letter-spacing:-1.5px;margin-top:10px;line-height:1}
+.persist-label{font-size:12px;color:var(--tm);margin-top:4px}
+
+.persist-insight{padding:18px 22px;background:rgba(254,242,242,0.2);border:1px solid rgba(220,38,38,0.08);border-radius:14px;font-size:14px;color:var(--ts);line-height:1.65}
+.persist-insight strong{color:var(--tp)}
+.persist-source{font-size:11px;color:var(--tm);margin-top:14px}
+
+/* ═══ FUND LOOKUP ═══ */
+.lookup-section{padding:60px 0 80px;text-align:center}
+.search-wrap{max-width:560px;position:relative;margin:0 auto}
+.search-box{width:100%;padding:16px 22px 16px 48px;border:2px solid var(--gbb);border-radius:16px;font-size:16px;font-family:'DM Sans',sans-serif;outline:none;background:var(--glass-s);color:var(--tp);transition:all 0.25s;box-shadow:0 2px 8px rgba(0,0,0,0.02),0 8px 24px rgba(0,0,0,0.04);text-align:left}
+.search-box:focus{border-color:var(--g500);box-shadow:0 2px 8px rgba(0,0,0,0.02),0 8px 24px rgba(0,0,0,0.04),0 0 0 4px rgba(34,197,94,0.08)}
+.search-box::placeholder{color:var(--tm)}
+.search-icon{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--tm);pointer-events:none}
+.search-drop{position:absolute;top:calc(100% + 8px);left:0;right:0;background:#fff;border:1px solid var(--gbb);border-radius:14px;box-shadow:0 8px 40px rgba(0,0,0,0.1);max-height:300px;overflow-y:auto;display:none;z-index:20}
+.search-drop.show{display:block}
+.sd-item{padding:13px 18px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:background 0.15s;border-bottom:1px solid rgba(0,0,0,0.03)}
+.sd-item:last-child{border-bottom:none}
+.sd-item:hover{background:var(--g50)}
+.sd-name{font-weight:600;font-size:14px;color:var(--tp)}
+.sd-cat{font-size:12px;color:var(--tm);margin-top:1px}
+.sd-score{font-family:'Outfit',sans-serif;font-weight:900;font-size:17px;width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+.popular{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;justify-content:center}
+.pop-chip{padding:7px 14px;border-radius:100px;border:1px solid var(--gbb);background:var(--glass);font-size:12.5px;color:var(--tt);cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;font-weight:500}
+.pop-chip:hover{border-color:var(--g500);background:var(--g50);color:var(--g800)}
+
+/* Fund result */
+.fund-result{display:none;margin-top:24px;max-width:700px;animation:fu .4s ease;margin-left:auto;margin-right:auto;text-align:left}
+.fund-result.show{display:block}
+.fr{background:var(--glass-s);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid rgba(0,0,0,0.05);border-radius:22px;padding:28px 30px;box-shadow:0 2px 8px rgba(0,0,0,0.02),0 12px 36px rgba(0,0,0,0.05)}
+.fr-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.fr-name{font-family:'Outfit',sans-serif;font-weight:800;font-size:20px;color:var(--tp);letter-spacing:-0.5px;line-height:1.2}
+.fr-cat{font-size:13px;color:var(--tm);margin-top:3px}
+.fr-verdict{display:inline-flex;padding:6px 16px;border-radius:100px;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;flex-shrink:0;margin-top:4px}
+.fr-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.fr-m{padding:16px 14px;background:rgba(255,255,255,0.4);border:1px solid rgba(0,0,0,0.04);border-radius:16px;text-align:center}
+.fr-m-val{font-family:'Outfit',sans-serif;font-weight:800;font-size:20px;color:var(--tp);letter-spacing:-0.5px}
+.fr-m-label{font-size:11px;color:var(--tm);margin-top:4px;line-height:1.3;font-weight:500}
+.fr-fee{display:flex;gap:10px;align-items:stretch;padding:14px 16px;background:rgba(255,251,235,0.2);border:1px solid rgba(217,119,6,0.08);border-radius:14px;margin-bottom:16px;font-size:12.5px}
+.fr-fee-bar{display:flex;gap:6px;flex:1;align-items:center}
+.fr-fee-seg{height:6px;border-radius:3px;transition:width 0.4s ease}
+.fr-fee-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--tm);margin-top:2px}
+.fr-fee-save{flex-shrink:0;text-align:right;font-family:'Outfit',sans-serif}
+.fr-fee-save-num{font-weight:800;font-size:15px;color:var(--r600)}
+.fr-fee-save-label{font-size:10px;color:var(--tm);margin-top:1px}
+.fr-ctx{font-size:12px;color:var(--tt);line-height:1.5;margin-bottom:16px;padding:10px 14px;border-radius:10px;background:rgba(0,0,0,0.015);border-left:3px solid rgba(0,0,0,0.06);font-style:italic}
+.fr-why{padding:18px 20px;border-radius:16px;font-size:14px;color:var(--ts);line-height:1.65;margin-bottom:14px}
+.fr-why strong{color:var(--tp);font-weight:600}
+.fr-alt{padding:14px 18px;border-radius:14px;background:rgba(240,253,244,0.3);border:1px solid rgba(34,197,94,0.1);font-size:13px;color:var(--g800);display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.fr-ask{padding:14px 18px;border-radius:16px;background:rgba(240,253,244,0.25);border:1px solid rgba(34,197,94,0.08);display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.2s;text-decoration:none}
+.fr-ask:hover{background:rgba(240,253,244,0.45);transform:translateY(-1px)}
+
+/* ═══ CHAT SHOWCASE ═══ */
+.chat-section{padding:60px 0 80px;text-align:center}
+.device{max-width:700px;margin:0 auto;background:var(--glass-s);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border:1px solid rgba(0,0,0,0.06);border-radius:22px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.03),0 16px 48px rgba(0,0,0,0.08);text-align:left}
+.d-chrome{padding:12px 22px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(0,0,0,0.04);background:rgba(255,255,255,0.4)}
+.d-dots{display:flex;gap:5px}
+.d-dots span{width:9px;height:9px;border-radius:50%}
+.d-dots span:nth-child(1){background:rgba(239,68,68,0.2)}.d-dots span:nth-child(2){background:rgba(234,179,8,0.2)}.d-dots span:nth-child(3){background:rgba(34,197,94,0.2)}
+.d-url{flex:1;text-align:center;font-size:12px;color:var(--tm);font-weight:500}
+.d-body{padding:22px 24px;min-height:400px;display:flex;flex-direction:column;gap:10px}
+.cm{max-width:84%;opacity:0;transform:translateY(8px);transition:all 0.4s cubic-bezier(0.22,0.61,0.36,1)}
+.cm.show{opacity:1;transform:translateY(0)}
+.cm-u{align-self:flex-end;padding:12px 17px;background:var(--tp);color:#fff;border-radius:16px 16px 4px 16px;font-size:14px;line-height:1.6}
+.cm-a{align-self:flex-start;display:flex;gap:10px;align-items:flex-start}
+.cm-av{min-width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#dcfce7,#bbf7d0);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1.5px solid rgba(34,197,94,0.12)}
+.cm-b{background:rgba(255,255,255,0.6);border:1px solid rgba(0,0,0,0.05);border-radius:16px 16px 16px 4px;padding:14px 18px;font-size:14px;line-height:1.7;color:var(--ts)}
+.cm-b strong{color:var(--tp);font-weight:600}
+.cm-b .g{color:var(--g700);font-weight:600}
+.cm-card{align-self:flex-start;width:100%;padding-left:40px;opacity:0;transform:translateY(8px);transition:all 0.5s cubic-bezier(0.22,0.61,0.36,1)}
+.cm-card.show{opacity:1;transform:translateY(0)}
+.cm-inner{background:rgba(255,255,255,0.7);border:1px solid rgba(0,0,0,0.05);border-radius:14px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,0.02)}
+.cm-inner-label{font-family:'Outfit',sans-serif;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--g600);margin-bottom:10px}
+
+/* Conversation tabs */
+.conv-tabs{display:flex;justify-content:center;gap:8px;padding:16px 24px;border-top:1px solid rgba(0,0,0,0.04);background:rgba(255,255,255,0.3)}
+.conv-tab{padding:8px 18px;border-radius:100px;border:1.5px solid rgba(0,0,0,0.06);background:rgba(255,255,255,0.5);font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:500;color:var(--tt);cursor:pointer;transition:all 0.2s}
+.conv-tab:hover{border-color:rgba(34,197,94,0.2);background:var(--g50)}
+.conv-tab.active{background:var(--g100);border-color:rgba(34,197,94,0.2);color:var(--g800);font-weight:600}
+.conv-area{display:none;flex-direction:column;gap:10px;animation:convFade 0.4s ease}
+.conv-area.active{display:flex}
+@keyframes convFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ PLATFORM VALUE ═══ */
+.platform-section{padding:60px 0 100px;text-align:center}
+.plat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
+.plat-card{background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--gbb);border-radius:20px;padding:28px 24px;transition:all 0.3s;position:relative;overflow:hidden;text-align:left}
+.plat-card::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:radial-gradient(circle,rgba(187,247,208,0.1),transparent 65%);border-radius:50%;pointer-events:none}
+.plat-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,0.05)}
+.plat-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.plat-title{font-family:'Outfit',sans-serif;font-weight:800;font-size:17px;color:var(--tp);letter-spacing:-0.3px;margin-bottom:8px}
+.plat-text{font-size:13.5px;color:var(--tt);line-height:1.6}
+
+/* CTA */
+.cta-section{padding:20px 0 100px;text-align:center}
+.cta-card{max-width:580px;margin:0 auto;padding:44px 40px;background:var(--glass-s);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border:1px solid rgba(34,197,94,0.1);border-radius:26px;box-shadow:0 2px 8px rgba(0,0,0,0.02),0 16px 48px rgba(0,0,0,0.06);position:relative;overflow:hidden}
+.cta-card::before{content:'';position:absolute;top:-60px;left:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(187,247,208,0.15),transparent 65%);border-radius:50%;pointer-events:none}
+.cta-h{font-family:'Outfit',sans-serif;font-weight:800;font-size:24px;color:var(--tp);letter-spacing:-0.8px;line-height:1.2;margin-bottom:10px;position:relative}
+.cta-p{font-size:14px;color:var(--tt);line-height:1.65;margin-bottom:22px;position:relative}
+.cta-row{display:flex;gap:10px;max-width:380px;margin:0 auto;position:relative}
+.cta-input{flex:1;padding:13px 18px;border:1.5px solid var(--gbb);border-radius:12px;font-size:14px;font-family:inherit;outline:none;background:rgba(255,255,255,0.7);color:var(--tp);transition:all 0.2s}
+.cta-input:focus{border-color:var(--g500);box-shadow:0 0 0 3px rgba(34,197,94,0.08)}
+.cta-input::placeholder{color:var(--tm)}
+.cta-btn{padding:13px 22px;border-radius:12px;background:var(--tp);color:#fff;font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;border:none;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.cta-btn:hover{background:var(--g800)}
+.cta-small{font-size:11px;color:var(--tm);margin-top:12px;position:relative}
+
+/* Footer */
+footer{padding:36px 40px;text-align:center;border-top:1px solid rgba(0,0,0,0.04);position:relative;z-index:1}
+.f-logo{display:inline-flex;align-items:center;gap:7px;margin-bottom:6px}
+.f-logo span{font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;color:var(--tp)}
+.f-text{font-size:12px;color:var(--tm);line-height:1.6}
+
+@keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(20px);transition:all 0.6s cubic-bezier(0.22,0.61,0.36,1)}
+.reveal.vis{opacity:1;transform:translateY(0)}
+
+@media(max-width:768px){
+  nav{padding:12px 16px}.n-links a:not(.n-cta){display:none}
+  .wrap{padding:0 20px}
+  .cat-table-head{grid-template-columns:1.4fr 0.8fr 0.8fr;padding:12px 16px;font-size:9px}
+  .cat-table-head span:nth-child(4){display:none}
+  .cat-row{grid-template-columns:1.4fr 0.8fr 0.8fr;padding:12px 16px}
+  .cat-row-insight{display:none}
+  .cat-row-name{font-size:13px}
+  .cat-row-pct{font-size:17px}
+  .cat-table-foot{flex-direction:column;gap:4px;text-align:center;padding:10px 16px}
+  .persist-card{padding:24px 20px}.persist-row{grid-template-columns:repeat(2,1fr);gap:16px}
+  .fr-metrics{grid-template-columns:repeat(3,1fr)}
+  .plat-grid{grid-template-columns:1fr}
+  .cta-row{flex-direction:column}
+
+  .d-body{padding:18px;min-height:360px}
+  .conv-tabs{flex-wrap:wrap;padding:12px 16px;gap:6px}
+  .conv-tab{font-size:11.5px;padding:7px 14px}
+}
+
+/* ═══ FLOATING ASK BUTTON ═══ */
+.ask-float{position:fixed;bottom:24px;right:24px;z-index:90;display:flex;align-items:center;gap:8px;padding:12px 20px;border-radius:100px;background:#0a0f0c;color:#fff;font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,0.2),0 0 0 1px rgba(34,197,94,0.15);transition:all 0.25s;cursor:pointer;letter-spacing:-0.2px}
+.ask-float:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,0.25),0 0 0 1px rgba(34,197,94,0.3);background:#166534}
+.ask-float svg{flex-shrink:0}
+@media(max-width:768px){.ask-float{bottom:16px;right:16px;padding:10px 16px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+
+<nav id="nav">
+  <div class="n-logo">
+    <svg viewBox="0 0 44 44" width="26" height="26" fill="none"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg>
+    <span>Kompound</span>
+  </div>
+  <div class="n-links">
+    <div class="n-explore">
+      <div class="n-explore-label">Explore <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="n-explore-drop">
+        <div class="n-explore-menu">
+          <a href="kompound-pool.html">Large Cap<span>2 of 26 beat the index</span></a>
+          <a href="kompound-pool-midcap.html">Mid Cap<span>11 of 14 beat the index</span></a>
+          <a href="kompound-pool-smallcap.html">Small Cap<span>19 of 22 beat the index</span></a>
+          <a href="kompound-pool-flexicap.html">Flexi Cap<span>17 of 23 beat the index</span></a>
+        </div>
+      </div>
+    </div>
+    <a href="kompound-onboarding.html" class="n-cta">Join us</a>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<div class="wrap">
+<section class="hero">
+  <div class="live-bar">
+    <div class="pulse-dot"></div>
+    <span class="live-text">Tracking</span>
+    <span class="live-count">2,487 mutual funds</span>
+    <span class="live-text">across every category, in real time</span>
+  </div>
+
+  <h1>Your money is working hard.<br><strong>Let's make sure it's working smart.</strong></h1>
+  <p class="hero-sub">Kompound keeps an eye on every mutual fund in India — how they're doing, what they're costing you, and whether a simpler option could do better. Think of us as that friend who actually understands this stuff.</p>
+
+  <!-- Category intelligence table -->
+  <div class="cat-table">
+    <div class="cat-table-head">
+      <span>Category</span>
+      <span>Underperform index</span>
+      <span>Funds studied</span>
+      <span>Kompound's view</span>
+    </div>
+    <div class="cat-row">
+      <div><div class="cat-row-name">Large Cap</div><div class="cat-row-bench">vs Nifty 100 TRI</div></div>
+      <div class="cat-row-pct" style="color:var(--r600)">90%</div>
+      <div class="cat-row-count">30 funds</div>
+      <div class="cat-row-insight"><span class="cat-row-pill" style="background:rgba(34,197,94,0.08);color:var(--g800)">Index preferred</span></div>
+    </div>
+    <div class="cat-row">
+      <div><div class="cat-row-name">Mid Cap</div><div class="cat-row-bench">vs Nifty Midcap 150 TRI</div></div>
+      <div class="cat-row-pct" style="color:var(--a600)">80%</div>
+      <div class="cat-row-count">25 funds</div>
+      <div class="cat-row-insight"><span class="cat-row-pill" style="background:rgba(217,119,6,0.08);color:#92400e">Choose carefully</span></div>
+    </div>
+    <div class="cat-row">
+      <div><div class="cat-row-name">Small Cap</div><div class="cat-row-bench">vs Nifty Smallcap 250 TRI</div></div>
+      <div class="cat-row-pct" style="color:var(--a600)">70%</div>
+      <div class="cat-row-count">20 funds</div>
+      <div class="cat-row-insight"><span class="cat-row-pill" style="background:rgba(34,197,94,0.08);color:var(--g800)">Index preferred</span></div>
+    </div>
+    <div class="cat-row">
+      <div><div class="cat-row-name">Flexi Cap</div><div class="cat-row-bench">vs Nifty 500 TRI</div></div>
+      <div class="cat-row-pct" style="color:var(--a600)">75%</div>
+      <div class="cat-row-count">18 funds</div>
+      <div class="cat-row-insight"><span class="cat-row-pill" style="background:rgba(37,99,235,0.08);color:var(--b600)">Few exceptions</span></div>
+    </div>
+    <div class="cat-row">
+      <div><div class="cat-row-name">ELSS (Tax Saver)</div><div class="cat-row-bench">vs Nifty 500 TRI</div></div>
+      <div class="cat-row-pct" style="color:var(--a600)">78%</div>
+      <div class="cat-row-count">15 funds</div>
+      <div class="cat-row-insight"><span class="cat-row-pill" style="background:rgba(217,119,6,0.08);color:#92400e">Choose carefully</span></div>
+    </div>
+    <div class="cat-row">
+      <div><div class="cat-row-name">Contra / Value</div><div class="cat-row-bench">vs Nifty 500 TRI</div></div>
+      <div class="cat-row-pct" style="color:var(--r600)">85%</div>
+      <div class="cat-row-count">12 funds</div>
+      <div class="cat-row-insight"><span class="cat-row-pill" style="background:rgba(34,197,94,0.08);color:var(--g800)">Index preferred</span></div>
+    </div>
+    <div class="cat-table-foot">
+      <div><span class="pulse-sm"></span>Updated weekly · Source: S&P SPIVA India, AMFI data</div>
+      <div>Last updated: 14 March 2026</div>
+    </div>
+  </div>
+</section>
+</div>
+
+
+<!-- ═══ PERSISTENCE ═══ -->
+<div class="wrap">
+<section class="persist-section reveal" id="evidence">
+  <div class="s-label">Here's something worth knowing</div>
+  <h2 class="s-heading">Even the best-performing funds <strong>find it hard to stay on top.</strong></h2>
+  <p class="s-text">This isn't a criticism — it's just how markets work. It's really hard for any fund to consistently outperform. That's why starting with the index is such a sensible foundation.</p>
+
+  <div class="persist-card">
+    <div class="persist-row" id="persistRow">
+      <div class="persist-col">
+        <div class="persist-year">Start</div>
+        <div class="dot-grid" id="dots-start"></div>
+        <div class="persist-num" style="color:var(--g600)">100</div>
+        <div class="persist-label">funds in top quartile</div>
+      </div>
+      <div class="persist-col">
+        <div class="persist-year">After 1 year</div>
+        <div class="dot-grid" id="dots-1y"></div>
+        <div class="persist-num" style="color:var(--a600)">30</div>
+        <div class="persist-label">remain in top quartile</div>
+      </div>
+      <div class="persist-col">
+        <div class="persist-year">After 3 years</div>
+        <div class="dot-grid" id="dots-3y"></div>
+        <div class="persist-num" style="color:var(--r600)">11</div>
+        <div class="persist-label">remain in top quartile</div>
+      </div>
+      <div class="persist-col">
+        <div class="persist-year">After 5 years</div>
+        <div class="dot-grid" id="dots-5y"></div>
+        <div class="persist-num" style="color:var(--r700)">0</div>
+        <div class="persist-label">remain in top quartile</div>
+      </div>
+    </div>
+
+    <div class="persist-insight">
+      <strong>In the last decade, not a single fund has managed to stay in the top quartile for 5 consecutive years.</strong> That's not because fund managers aren't talented — markets are just genuinely hard to beat consistently. This is exactly why Kompound starts with index funds as your foundation and only suggests active funds when the evidence is really clear.
+    </div>
+    <div class="persist-source">Kompound analysis · Advisorkhoj Quartile Rankings · Large, Mid & Small Cap (2016–2025)</div>
+  </div>
+</section>
+</div>
+
+<!-- ═══ FUND LOOKUP ═══ -->
+<div class="wrap">
+<section class="lookup-section reveal" id="lookup">
+  <div class="s-label">Know your fund</div>
+  <h2 class="s-heading"><strong>Look up any fund</strong> you own or are considering</h2>
+  <p class="s-text">We've studied every fund against its benchmark — how it's performed, what it's charging, and whether a simpler option might do better. Search any fund and see for yourself.</p>
+
+  <div class="search-wrap">
+    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input class="search-box" placeholder="Type any mutual fund name..." id="searchBox" oninput="onSearch()" onfocus="onSearch()" autocomplete="off">
+    <div class="search-drop" id="searchDrop"></div>
+  </div>
+  <div class="popular">
+    <button class="pop-chip" onclick="qOpen('PPFAS Flexi Cap')">PPFAS Flexi Cap</button>
+    <button class="pop-chip" onclick="qOpen('Quant Small Cap')">Quant Small Cap</button>
+    <button class="pop-chip" onclick="qOpen('Axis Bluechip')">Axis Bluechip</button>
+    <button class="pop-chip" onclick="qOpen('Motilal Oswal Midcap')">MO Midcap</button>
+    <button class="pop-chip" onclick="qOpen('HDFC Mid-Cap Opportunities')">HDFC Mid-Cap</button>
+    <button class="pop-chip" onclick="qOpen('Bandhan Small Cap')">Bandhan Small Cap</button>
+  </div>
+  <div class="fund-result" id="fundResult"></div>
+</section>
+</div>
+
+<!-- ═══ CHAT SHOWCASE ═══ -->
+<div class="wrap">
+<section class="chat-section reveal" id="chat">
+  <div class="s-label">Ask Kompound</div>
+  <h2 class="s-heading">Questions about your investments? <strong>Let's figure it out together.</strong></h2>
+  <p class="s-text">Kompound Intelligence is like having a knowledgeable friend who's always happy to sit down and talk through your investment questions — with data, patience, and zero agenda.</p>
+
+  <div class="device">
+    <div class="d-chrome">
+      <div class="d-dots"><span></span><span></span><span></span></div>
+      <div class="d-url">kompound.money/intelligence</div>
+    </div>
+    <div class="d-body">
+
+      <!-- Conv 1: My portfolio is flat -->
+      <div class="conv-area active" id="conv1">
+        <div class="cm cm-u" data-d="300">My portfolio has been flat for 2 years. Am I doing something wrong?</div>
+        <div class="cm cm-a" data-d="1200">
+          <div class="cm-av"><svg viewBox="0 0 48 48" width="14" height="14" fill="none"><path d="M4 44C4 44 14 42 22 32C30 22 34 14 40 8" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="6" r="3.5" fill="#22c55e"/></svg></div>
+          <div class="cm-b">Not at all — and you're definitely not alone in feeling this way. Markets have been mostly sideways, so a lot of portfolios look flat right now. <strong>Your SIPs have actually been buying more units at lower prices, which is a good thing.</strong> The real question is whether your specific funds are keeping up with their benchmarks. Let's take a look.</div>
+        </div>
+        <div class="cm-card" data-d="2400">
+          <div class="cm-inner">
+            <div class="cm-inner-label">Your funds vs their benchmarks</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(240,253,244,0.3);border-radius:10px;border:1px solid rgba(34,197,94,0.08)"><div><div style="font-weight:600;font-size:13px;color:var(--tp)">PPFAS Flexi Cap</div><div style="font-size:11px;color:var(--tm)">Flexi Cap · 0.63%</div></div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:var(--g600)">+3.8% vs index ✓</div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(254,242,242,0.2);border-radius:10px;border:1px solid rgba(220,38,38,0.06)"><div><div style="font-weight:600;font-size:13px;color:var(--tp)">Axis Bluechip</div><div style="font-size:11px;color:var(--tm)">Large Cap · 0.52%</div></div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:var(--r600)">-2.3% vs index</div></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(254,242,242,0.2);border-radius:10px;border:1px solid rgba(220,38,38,0.06)"><div><div style="font-weight:600;font-size:13px;color:var(--tp)">SBI Contra</div><div style="font-size:11px;color:var(--tm)">Contra · 1.72%</div></div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:var(--r600)">-3.1% vs index</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="cm cm-a" data-d="3600">
+          <div class="cm-av"><svg viewBox="0 0 48 48" width="14" height="14" fill="none"><path d="M4 44C4 44 14 42 22 32C30 22 34 14 40 8" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="6" r="3.5" fill="#22c55e"/></svg></div>
+          <div class="cm-b"><strong>PPFAS is doing really well</strong> — that one's a keeper. Axis Bluechip and SBI Contra have been going through a rough patch though, and both have simpler index alternatives that have done better recently. <span class="g">Switching those two alone could save you around ₹38,000 a year in fees and give you better market exposure.</span> Happy to walk you through it whenever you're ready.</div>
+        </div>
+      </div>
+
+      <!-- Conv 2: Is this fund good? -->
+      <div class="conv-area" id="conv2">
+        <div class="cm cm-u" data-d="300">A friend recommended Quant Small Cap. Should I invest?</div>
+        <div class="cm cm-a" data-d="1200">
+          <div class="cm-av"><svg viewBox="0 0 48 48" width="14" height="14" fill="none"><path d="M4 44C4 44 14 42 22 32C30 22 34 14 40 8" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="6" r="3.5" fill="#22c55e"/></svg></div>
+          <div class="cm-b">Your friend's heart is in the right place — the past returns do look impressive. But there are a few things worth knowing before you decide. Let me share what the data shows.</div>
+        </div>
+        <div class="cm-card" data-d="2200">
+          <div class="cm-inner">
+            <div class="cm-inner-label">Your funds vs their benchmarks</div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+              <div style="width:50px;height:50px;border-radius:50%;background:rgba(220,38,38,0.06);display:flex;align-items:center;justify-content:center"><span style="font-family:'Outfit',sans-serif;font-weight:900;font-size:20px;color:#dc2626">28</span></div>
+              <div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:15px;color:var(--tp)">Quant Small Cap Fund</div><div style="font-size:12px;color:var(--tm)">Trailing index by 3.2%</div></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <div style="flex:1;padding:10px;background:rgba(254,242,242,0.25);border-radius:8px;text-align:center"><div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:15px;color:#dc2626">52%</div><div style="font-size:10px;color:var(--tm);margin-top:2px">Not in small caps</div></div>
+              <div style="flex:1;padding:10px;background:rgba(255,251,235,0.25);border-radius:8px;text-align:center"><div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:15px;color:#d97706">₹26K Cr</div><div style="font-size:10px;color:var(--tm);margin-top:2px">Very large AUM</div></div>
+              <div style="flex:1;padding:10px;background:rgba(239,246,255,0.25);border-radius:8px;text-align:center"><div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:15px;color:var(--b600)">0.64%</div><div style="font-size:10px;color:var(--tm);margin-top:2px">Expense ratio</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="cm cm-a" data-d="3400">
+          <div class="cm-av"><svg viewBox="0 0 48 48" width="14" height="14" fill="none"><path d="M4 44C4 44 14 42 22 32C30 22 34 14 40 8" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="6" r="3.5" fill="#22c55e"/></svg></div>
+          <div class="cm-b">About half of this fund is actually in larger companies — so you're not getting the small-cap exposure the name suggests. <span class="g">For genuine small-cap exposure, a Nifty Smallcap 250 Index Fund at just 0.12% gives you exactly what it says — 250 small-cap companies, no surprises.</span> Your friend meant well, the fund just isn't quite what it seems.</div>
+        </div>
+      </div>
+
+      <!-- Conv 3: Where should I start? -->
+      <div class="conv-area" id="conv3">
+        <div class="cm cm-u" data-d="300">I want to start investing but there are too many options. Where do I even begin?</div>
+        <div class="cm cm-a" data-d="1200">
+          <div class="cm-av"><svg viewBox="0 0 48 48" width="14" height="14" fill="none"><path d="M4 44C4 44 14 42 22 32C30 22 34 14 40 8" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="6" r="3.5" fill="#22c55e"/></svg></div>
+          <div class="cm-b">That feeling is completely valid — and honestly, the industry makes it more confusing than it needs to be. <strong>Let's simplify this dramatically.</strong></div>
+        </div>
+        <div class="cm-card" data-d="2200">
+          <div class="cm-inner">
+            <div class="cm-inner-label">The simplest way to start</div>
+            <div style="padding:14px;background:linear-gradient(135deg,rgba(240,253,244,0.4),rgba(220,252,231,0.15));border:1px solid rgba(34,197,94,0.08);border-radius:12px">
+              <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:16px;color:var(--tp);margin-bottom:4px">Start with just one fund.</div>
+              <div style="font-size:13px;color:var(--tt);line-height:1.6;margin-bottom:10px">Set up a ₹3,000/month SIP. Auto-debit. Then live your life. We'll tell you when it's time to add more.</div>
+              <div style="display:flex;gap:8px">
+                <div style="flex:1;padding:8px;background:rgba(255,255,255,0.6);border-radius:8px;text-align:center"><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:12px;color:var(--g700)">+3.8% alpha</div><div style="font-size:10px;color:var(--tm);margin-top:1px">Strong pick</div></div>
+                <div style="flex:1;padding:8px;background:rgba(255,255,255,0.6);border-radius:8px;text-align:center"><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:12px;color:var(--g700)">0.63% fee</div><div style="font-size:10px;color:var(--tm);margin-top:1px">Reasonable</div></div>
+                <div style="flex:1;padding:8px;background:rgba(255,255,255,0.6);border-radius:8px;text-align:center"><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:12px;color:var(--g700)">12% global</div><div style="font-size:10px;color:var(--tm);margin-top:1px">Diversified</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cm cm-a" data-d="3400">
+          <div class="cm-av"><svg viewBox="0 0 48 48" width="14" height="14" fill="none"><path d="M4 44C4 44 14 42 22 32C30 22 34 14 40 8" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="6" r="3.5" fill="#22c55e"/></svg></div>
+          <div class="cm-b">That's it. <span class="g">One fund, one auto-debit, five minutes.</span> The biggest myth in investing is that it needs to be complicated. It doesn't. We can always refine later — but the best thing you can do today is simply start.</div>
+        </div>
+      </div>
+
+      <!-- Conv 4: Market crash worry -->
+      <div class="conv-area" id="conv4">
+        <div class="cm cm-u" data-d="300">Markets dropped 10% this week. Should I stop my SIPs and wait?</div>
+        <div class="cm cm-a" data-d="1200">
+          <div class="cm-av"><svg viewBox="0 0 48 48" width="14" height="14" fill="none"><path d="M4 44C4 44 14 42 22 32C30 22 34 14 40 8" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="6" r="3.5" fill="#22c55e"/></svg></div>
+          <div class="cm-b">It's natural to feel that way — seeing your portfolio value drop is genuinely uncomfortable. But here's something that might help put it in perspective.</div>
+        </div>
+        <div class="cm-card" data-d="2200">
+          <div class="cm-inner">
+            <div class="cm-inner-label">What history tells us</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="padding:10px 14px;background:rgba(240,253,244,0.3);border-radius:10px;border:1px solid rgba(34,197,94,0.08)">
+                <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600;font-size:13px;color:var(--tp)">COVID crash (Mar 2020)</div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:var(--g600)">Recovered in 9 months</div></div>
+              </div>
+              <div style="padding:10px 14px;background:rgba(240,253,244,0.3);border-radius:10px;border:1px solid rgba(34,197,94,0.08)">
+                <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600;font-size:13px;color:var(--tp)">2018 slowdown</div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:var(--g600)">Doubled in next 3 years</div></div>
+              </div>
+              <div style="padding:10px 14px;background:rgba(240,253,244,0.3);border-radius:10px;border:1px solid rgba(34,197,94,0.08)">
+                <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:600;font-size:13px;color:var(--tp)">2008 financial crisis</div><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:var(--g600)">Recovered in 18 months</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cm cm-a" data-d="3600">
+          <div class="cm-av"><svg viewBox="0 0 48 48" width="14" height="14" fill="none"><path d="M4 44C4 44 14 42 22 32C30 22 34 14 40 8" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="6" r="3.5" fill="#22c55e"/></svg></div>
+          <div class="cm-b">Every significant correction in the last 20 years has recovered — and the SIPs running through those drops bought units at much lower prices. <span class="g">This drop isn't a reason to stop. It's actually your SIP doing exactly what it's designed to do — buying more when prices are lower.</span> The people who stayed invested through 2020 are very glad they did.</div>
+        </div>
+      </div>
+
+    </div>
+    <div class="conv-tabs">
+      <button class="conv-tab active" onclick="showConv(1)">"My portfolio is flat"</button>
+      <button class="conv-tab" onclick="showConv(2)">"Is this fund good?"</button>
+      <button class="conv-tab" onclick="showConv(3)">"How do I start?"</button>
+      <button class="conv-tab" onclick="showConv(4)">"Markets crashed"</button>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ═══ PLATFORM VALUE ═══ -->
+<div class="wrap">
+<section class="platform-section reveal">
+  <div class="s-label">The Kompound approach</div>
+  <h2 class="s-heading">Helping your capital compound with the <strong>simplest path that actually works.</strong></h2>
+  <p class="s-text">Kompound takes a passive-first approach — we start with index funds because the data says they work for most people, and we only suggest active funds when there's a genuinely good reason.</p>
+
+  <div class="plat-grid">
+    <div class="plat-card">
+      <div class="plat-icon" style="background:rgba(34,197,94,0.08)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--g600)" stroke-width="2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="plat-title">Passive first</div>
+      <div class="plat-text">Index funds are the starting point — lower cost, broader diversification, and the most reliable foundation for long-term wealth. We build from here.</div>
+    </div>
+    <div class="plat-card">
+      <div class="plat-icon" style="background:rgba(37,99,235,0.08)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--b600)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      </div>
+      <div class="plat-title">Smart allocation across categories</div>
+      <div class="plat-text">We study earnings data every quarter to understand where the opportunities are. When small caps are recovering and large caps are slowing, your allocation adjusts with the cycle.</div>
+    </div>
+    <div class="plat-card">
+      <div class="plat-icon" style="background:rgba(147,51,234,0.08)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9333ea" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="plat-title">Stays with you through ups and downs</div>
+      <div class="plat-text">Markets go through cycles and it's natural to feel uncertain. Kompound is there during those moments — helping you stay on track, avoid hasty decisions, and keep your eye on the long term.</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ═══ CTA ═══ -->
+<div class="wrap">
+<section class="cta-section reveal" id="join">
+  <div class="cta-card">
+    <svg viewBox="0 0 44 44" width="30" height="30" fill="none" style="margin-bottom:10px"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg>
+    <div class="cta-h">Good investing doesn't have to be complicated.</div>
+    <div class="cta-p">Kompound is launching soon — a place where you can understand your funds, discover simpler options, and let your money compound the way it should. We'd love to have you along.</div>
+    <a href="kompound-onboarding.html" class="cta-btn" style="display:inline-flex;align-items:center;gap:8px;padding:15px 28px;border-radius:14px;text-decoration:none;font-size:15px">
+      See what your portfolio is hiding
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </a>
+    <div class="cta-small">Takes under 2 minutes · Your data stays encrypted</div>
+  </div>
+</section>
+</div>
+
+<footer>
+  <div class="f-logo">
+    <svg viewBox="0 0 44 44" width="18" height="18" fill="none"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg>
+    <span>Kompound</span>
+  </div>
+  <div class="f-text">Helping you compound, the simple way · Mutual fund investments are subject to market risks<br><span style="color:var(--g600)">kompound.money</span></div>
+</footer>
+
+<script>
+/* NAV */
+window.addEventListener('scroll',()=>{document.getElementById('nav').classList.toggle('scrolled',window.scrollY>40)});
+
+/* REVEAL */
+const ro=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('vis');ro.unobserve(x.target)}})},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+/* PERSISTENCE DOTS */
+function fillDots(id,on,total){
+  const g=document.getElementById(id);
+  let html='';
+  for(let i=0;i<total;i++){
+    const cls=i<on?'dot dot-on':i<total?'dot dot-faded':'dot dot-off';
+    html+=`<div class="${cls}"></div>`;
+  }
+  g.innerHTML=html;
+}
+fillDots('dots-start',100,100);
+fillDots('dots-1y',30,100);
+fillDots('dots-3y',11,100);
+fillDots('dots-5y',0,100);
+
+/* Animate dots */
+const persistObs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){
+  ['dots-1y','dots-3y','dots-5y'].forEach(id=>{
+    const dots=document.getElementById(id).querySelectorAll('.dot-faded');
+    dots.forEach((d,i)=>{
+      d.style.opacity='0';d.style.transform='scale(0)';
+      setTimeout(()=>{d.style.transition='all 0.3s ease';d.style.opacity='1';d.style.transform='scale(1)'},100+i*15);
+    });
+  });
+  persistObs.unobserve(x.target);
+}})},{threshold:0.3});
+persistObs.observe(document.getElementById('persistRow'));
+
+/* FUND DATA */
+const F=[
+{name:'Nippon India Large Cap',cat:'Large Cap',ret5:18.55,retLabel:'5Y CAGR',exp:'0.66',regExp:1.48,alpha:'+3.6%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Only 2 of 30 active large caps beat the index after fees. Nippon is one of them — +4.9% net alpha over 5 years. A rare exception worth its fee.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'ICICI Pru Bluechip',cat:'Large Cap',ret5:15.68,retLabel:'5Y CAGR',exp:'0.85',regExp:1.65,alpha:'+0.7%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'The other proven exception — +1.9% net alpha sustained at ₹77K Cr AUM. At this size, that consistency is remarkable.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Invesco India Largecap',cat:'Large Cap',ret5:14.99,retLabel:'5Y CAGR',exp:'0.71',regExp:2.03,alpha:'+-0.0%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Thin positive net alpha of +1.3% after fees. Fine to hold, but the margin over an index fund is slim.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'HDFC Large Cap',cat:'Large Cap',ret5:14.47,retLabel:'5Y CAGR',exp:'1.0',regExp:1.58,alpha:'-0.5%',ac:'var(--r600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Net alpha of +0.5% after the 1.00% expense. You are basically paying for an index fund with a brand name.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Edelweiss Large Cap',cat:'Large Cap',ret5:14.31,retLabel:'5Y CAGR',exp:'0.59',regExp:2.1,alpha:'-0.7%',ac:'var(--r600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Small positive gross alpha, but after 0.59% expense, the edge over a 0.10% index fund is negligible.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Bandhan Large Cap',cat:'Large Cap',ret5:14.23,retLabel:'5Y CAGR',exp:'0.86',regExp:2.02,alpha:'-0.8%',ac:'var(--r600)',verdict:'Index preferred',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Trailing the Nifty 100 after expenses. At 0.86%, you are paying more for less than a simple index fund.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Baroda BNP Paribas LC',cat:'Large Cap',ret5:14.2,retLabel:'5Y CAGR',exp:'0.82',regExp:1.98,alpha:'-0.8%',ac:'var(--r600)',verdict:'Index preferred',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Minimal alpha that gets eaten by the 0.82% expense ratio. Index at 0.10% does the job better.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'DSP Large Cap',cat:'Large Cap',ret5:14.05,retLabel:'5Y CAGR',exp:'0.84',regExp:1.64,alpha:'-0.9%',ac:'var(--r600)',verdict:'Index preferred',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Thin alpha before fees, negative after. The 0.84% expense absorbs any edge this fund had.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'JM Large Cap',cat:'Large Cap',ret5:14.0,retLabel:'5Y CAGR',exp:'0.88',regExp:2.41,alpha:'-1.0%',ac:'var(--r600)',verdict:'Index preferred',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Looks fine on gross returns but 0.88% expense means you keep less than the index would give you.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Kotak Large Cap',cat:'Large Cap',ret5:13.98,retLabel:'5Y CAGR',exp:'0.63',regExp:1.43,alpha:'-1.0%',ac:'var(--r600)',verdict:'Index preferred',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Net alpha of +0.4% — barely positive. At 0.63% expense, an index fund at 0.10% is the cleaner choice.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Tata Large Cap',cat:'Large Cap',ret5:13.81,retLabel:'5Y CAGR',exp:'0.98',regExp:2.0,alpha:'-1.2%',ac:'var(--r600)',verdict:'Index preferred',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Trailing the index. At 0.98% expense, you are paying almost 10x an index fund for worse results.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Mahindra Manulife LC',cat:'Large Cap',ret5:13.46,retLabel:'5Y CAGR',exp:'0.64',regExp:2.3,alpha:'-1.5%',ac:'var(--r600)',verdict:'Index preferred',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Below the index after fees. No compelling reason to choose this over a Nifty 100 index fund.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'ABSL Large Cap',cat:'Large Cap',ret5:13.39,retLabel:'5Y CAGR',exp:'0.97',regExp:1.77,alpha:'-1.6%',ac:'var(--r600)',verdict:'Worth switching',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Negative net alpha with a high 0.97% expense. 28 of 30 active large caps fail — this is one of them.',alt:'A Nifty 100 Index Fund at 0.10% delivers 15.0% — beating 28 of 30 active large cap funds',bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Sundaram Large Cap',cat:'Large Cap',ret5:13.34,retLabel:'5Y CAGR',exp:'0.66',regExp:1.92,alpha:'-1.7%',ac:'var(--r600)',verdict:'Index preferred',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Marginally below index after fees. Not adding enough value to justify the active expense.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Canara Robeco Bluechip',cat:'Large Cap',ret5:13.25,retLabel:'5Y CAGR',exp:'0.5',regExp:1.65,alpha:'-1.8%',ac:'var(--r600)',verdict:'Index preferred',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Lowest expense among active LC at 0.50%, but still trails the index. Even the cheapest active fund loses to passive here.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'HSBC Large Cap',cat:'Large Cap',ret5:12.97,retLabel:'5Y CAGR',exp:'1.26',regExp:2.13,alpha:'-2.0%',ac:'var(--r600)',verdict:'Worth switching',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Highest expense at 1.26% AND below-index returns. The worst value proposition in large caps.',alt:'A Nifty 100 Index Fund at 0.10% delivers 15.0% — beating 28 of 30 active large cap funds',bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Groww Large Cap',cat:'Large Cap',ret5:12.84,retLabel:'5Y CAGR',exp:'1.26',regExp:2.46,alpha:'-2.2%',ac:'var(--r600)',verdict:'Worth switching',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'New fund with one of the highest expenses at 1.26%. No track record to justify the premium.',alt:'A Nifty 100 Index Fund at 0.10% delivers 15.0% — beating 28 of 30 active large cap funds',bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'SBI Large Cap',cat:'Large Cap',ret5:12.74,retLabel:'5Y CAGR',exp:'0.8',regExp:1.6,alpha:'-2.3%',ac:'var(--r600)',verdict:'Index preferred',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Large fund trailing its benchmark. At ₹55K Cr AUM, it essentially IS the index but charges 8x more.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Mirae Asset Large Cap',cat:'Large Cap',ret5:11.95,retLabel:'5Y CAGR',exp:'0.54',regExp:1.51,alpha:'-3.1%',ac:'var(--r600)',verdict:'Worth switching',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Once a top performer, now trailing the index. The concentrated style has stopped working.',alt:'A Nifty 100 Index Fund at 0.10% delivers 15.0% — beating 28 of 30 active large cap funds',bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Union Large Cap',cat:'Large Cap',ret5:11.78,retLabel:'5Y CAGR',exp:'1.73',regExp:2.54,alpha:'-3.2%',ac:'var(--r600)',verdict:'Worth switching',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Highest expense at 1.73% with negative alpha. The worst fee-to-value ratio in the category.',alt:'A Nifty 100 Index Fund at 0.10% delivers 15.0% — beating 28 of 30 active large cap funds',bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'UTI Large Cap',cat:'Large Cap',ret5:11.47,retLabel:'5Y CAGR',exp:'0.91',regExp:1.75,alpha:'-3.5%',ac:'var(--r600)',verdict:'Worth switching',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Well below the index after fees. At 0.91% expense, switching to a 0.10% index fund saves you ₹8,100/yr on ₹10L.',alt:'A Nifty 100 Index Fund at 0.10% delivers 15.0% — beating 28 of 30 active large cap funds',bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Franklin India Large Cap',cat:'Large Cap',ret5:11.37,retLabel:'5Y CAGR',exp:'1.14',regExp:1.85,alpha:'-3.6%',ac:'var(--r600)',verdict:'Worth switching',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Trailing index by a wide margin. 1.14% expense is indefensible when the index beats you at 0.10%.',alt:'A Nifty 100 Index Fund at 0.10% delivers 15.0% — beating 28 of 30 active large cap funds',bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'ITI Large Cap',cat:'Large Cap',ret5:11.36,retLabel:'5Y CAGR',exp:'0.52',regExp:2.35,alpha:'-3.6%',ac:'var(--r600)',verdict:'Worth switching',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Cheapest portfolio valuation but negative alpha. Cheap stocks do not mean good fund returns.',alt:'A Nifty 100 Index Fund at 0.10% delivers 15.0% — beating 28 of 30 active large cap funds',bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'LIC MF Large Cap',cat:'Large Cap',ret5:11.3,retLabel:'5Y CAGR',exp:'1.1',regExp:2.16,alpha:'-3.7%',ac:'var(--r600)',verdict:'Worth switching',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Negative alpha at 1.10% expense. You are paying premium fees for below-average results.',alt:'A Nifty 100 Index Fund at 0.10% delivers 15.0% — beating 28 of 30 active large cap funds',bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'PGIM India Large Cap',cat:'Large Cap',ret5:10.76,retLabel:'5Y CAGR',exp:'0.85',regExp:2.39,alpha:'-4.2%',ac:'var(--r600)',verdict:'Worth switching',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Trailing the index substantially. At 0.85% expense, a simple index fund gives you more.',alt:'A Nifty 100 Index Fund at 0.10% delivers 15.0% — beating 28 of 30 active large cap funds',bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Axis Bluechip',cat:'Large Cap',ret5:9.86,retLabel:'5Y CAGR',exp:'0.72',regExp:1.58,alpha:'-5.1%',ac:'var(--r600)',verdict:'Worth switching',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Popular fund that has struggled since 2022. The Nifty 100 has pulled ahead significantly. Time to switch.',alt:'A Nifty 100 Index Fund at 0.10% delivers 15.0% — beating 28 of 30 active large cap funds',bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Motilal Oswal Midcap',cat:'Mid Cap',ret5:24.6,retLabel:'5Y CAGR',exp:'0.77',regExp:1.56,alpha:'+3.7%',ac:'var(--tp)',verdict:'Expensive right now',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Best 5Y return at 24.6% — but those returns were earned at 25x PE. Today you are paying 49.5x. Past returns were someone else\'s.',alt:'Consider Midcap 150 Index at 0.15% or HDFC Mid-Cap at a much fairer 25.7x PE',bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Aditya Birla SL Midcap',cat:'Mid Cap',ret5:23.8,retLabel:'5Y CAGR',exp:'0.65',regExp:1.88,alpha:'+2.9%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'+2.9% alpha — the highest among core mid caps. Solid active management earning its fee.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'HDFC Mid-Cap Opportunities',cat:'Mid Cap',ret5:23.7,retLabel:'5Y CAGR',exp:'0.68',regExp:1.36,alpha:'+2.8%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Our top mid cap pick. Chirag Setalvad — 15 years through every crash, +2.8% sustained alpha. The benchmark for active mid caps.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Nippon India Growth',cat:'Mid Cap',ret5:23.7,retLabel:'5Y CAGR',exp:'0.67',regExp:1.54,alpha:'+2.8%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'+2.8% alpha over 5 years. Consistent through market cycles. One of the proven core options.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Edelweiss Mid Cap',cat:'Mid Cap',ret5:23.2,retLabel:'5Y CAGR',exp:'0.43',regExp:1.67,alpha:'+2.3%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Genuine alpha at +2.3% with one of the lowest expenses in the category at 0.43%. Nimble fund size.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Mahindra Manulife Mid Cap',cat:'Mid Cap',ret5:23.0,retLabel:'5Y CAGR',exp:'0.49',regExp:1.85,alpha:'+2.1%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Hidden gem — competitive returns at one of the lowest expenses. Worth watching as it builds track record.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Invesco Midcap',cat:'Mid Cap',ret5:22.6,retLabel:'5Y CAGR',exp:'0.55',regExp:1.35,alpha:'+1.7%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Positive alpha at a reasonable expense. A solid mid cap option, though the edge is moderate.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'ICICI Pru Midcap',cat:'Mid Cap',ret5:21.9,retLabel:'5Y CAGR',exp:'0.67',regExp:1.47,alpha:'+1.0%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Adequate returns from a large fund house. Reliable but not a standout.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Quant Mid Cap',cat:'Mid Cap',ret5:21.8,retLabel:'5Y CAGR',exp:'0.71',regExp:1.82,alpha:'+0.9%',ac:'var(--tp)',verdict:'Caution',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'SEBI front-running inquiry ongoing. 80%+ annual churn — constantly buying and selling. Governance risk.',alt:'Consider funds without governance concerns — SEBI inquiry is a serious red flag',bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Sundaram Mid Cap',cat:'Mid Cap',ret5:21.1,retLabel:'5Y CAGR',exp:'0.66',regExp:1.74,alpha:'+0.2%',ac:'var(--tp)',verdict:'Index preferred',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Moderate alpha that thins after expenses. The Midcap 150 Index at 0.15% does comparable work.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Kotak Midcap',cat:'Mid Cap',ret5:20.9,retLabel:'5Y CAGR',exp:'0.5',regExp:1.3,alpha:'+0.0%',ac:'var(--tp)',verdict:'Index preferred',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Zero alpha after fees despite a low 0.50% expense. The Midcap 150 Index does the same for less.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Union Mid Cap',cat:'Mid Cap',ret5:20.4,retLabel:'5Y CAGR',exp:'0.72',regExp:2.09,alpha:'-0.5%',ac:'var(--r600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Moderate returns from a smaller fund. Still building its mid cap track record.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'HSBC Midcap',cat:'Mid Cap',ret5:20.2,retLabel:'5Y CAGR',exp:'0.66',regExp:1.46,alpha:'-0.7%',ac:'var(--r600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Reasonable returns but the alpha is modest after fees. Fine to hold.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Tata Mid Cap Growth',cat:'Mid Cap',ret5:19.4,retLabel:'5Y CAGR',exp:'0.55',regExp:1.83,alpha:'-1.5%',ac:'var(--r600)',verdict:'Index preferred',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Negative alpha of -1.5%. Trailing its benchmark consistently. The index is the better choice.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Whiteoak Capital Midcap',cat:'Mid Cap',ret5:27.6,retLabel:'3Y CAGR',exp:'0.53',regExp:1.85,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Strong 3Y of 27.6% but unproven through a full market cycle. Watch closely.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'ITI Mid Cap',cat:'Mid Cap',ret5:26.0,retLabel:'3Y CAGR',exp:'0.68',regExp:2.1,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Strong early numbers but no 5-year track record yet.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'DSP Midcap',cat:'Mid Cap',ret5:21.7,retLabel:'3Y CAGR',exp:'0.75',regExp:1.67,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Building its track record. 3Y of 21.7% is competitive. Needs more time.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Baroda BNP Mid Cap',cat:'Mid Cap',ret5:22.8,retLabel:'3Y CAGR',exp:'0.62',regExp:1.98,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'No 5-year data. 3Y of 22.8% looks solid but unproven through a full cycle.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Bandhan Mid Cap',cat:'Mid Cap',ret5:22.2,retLabel:'3Y CAGR',exp:'0.58',regExp:2.04,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'New fund with promising early returns. Wait for full cycle data before committing.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Canara Robeco Midcap',cat:'Mid Cap',ret5:21.6,retLabel:'3Y CAGR',exp:'0.48',regExp:1.88,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'3Y of 21.6% is close to the index. Needs more time to prove alpha.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Axis Midcap',cat:'Mid Cap',ret5:21.1,retLabel:'3Y CAGR',exp:'0.57',regExp:1.58,alpha:'N/A',ac:'var(--tm)',verdict:'Index preferred',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Zero meaningful alpha at ₹31K Cr AUM. Too large to generate genuine mid cap alpha anymore.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'JM Mid Cap',cat:'Mid Cap',ret5:24.2,retLabel:'3Y CAGR',exp:'0.66',regExp:2.16,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'3Y of 24.2% is strong but 1Y of 15.1% shows recent weakness. Needs monitoring.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'LIC MF Midcap',cat:'Mid Cap',ret5:21.4,retLabel:'3Y CAGR',exp:'0.6',regExp:2.5,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Moderate 3Y returns. Still building track record.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'UTI Mid Cap',cat:'Mid Cap',ret5:17.9,retLabel:'3Y CAGR',exp:'0.92',regExp:1.76,alpha:'N/A',ac:'var(--tm)',verdict:'Underperforming',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Below category average with 0.92% expense. An index fund at 0.15% does better for 6x less.',alt:'Consider HDFC Mid-Cap or Edelweiss Mid Cap for proven alpha, or Midcap 150 Index at 0.15%',bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'SBI Magnum Midcap',cat:'Mid Cap',ret5:17.3,retLabel:'3Y CAGR',exp:'0.66',regExp:1.67,alpha:'N/A',ac:'var(--tm)',verdict:'Underperforming',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'3Y of 17.3% is well below the 20.9% benchmark. Trailing consistently.',alt:'Consider HDFC Mid-Cap or Edelweiss Mid Cap for proven alpha, or Midcap 150 Index at 0.15%',bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Franklin India Prima',cat:'Mid Cap',ret5:22.0,retLabel:'3Y CAGR',exp:'0.64',regExp:1.99,alpha:'N/A',ac:'var(--tm)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Long track record but rebuilding post-restructure. Decent for existing SIP holders.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'PGIM India Midcap',cat:'Mid Cap',ret5:14.8,retLabel:'3Y CAGR',exp:'0.51',regExp:1.71,alpha:'N/A',ac:'var(--tm)',verdict:'Underperforming',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'-8% over 3 years vs the index. Trailing badly. Better mid cap options exist.',alt:'Consider HDFC Mid-Cap or Edelweiss Mid Cap for proven alpha, or Midcap 150 Index at 0.15%',bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Quant Small Cap',cat:'Small Cap',ret5:24.1,retLabel:'5Y CAGR',exp:'0.81',regExp:1.68,alpha:'+7.3%',ac:'var(--tp)',verdict:'Caution',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'33% of holdings are actually large and mid cap — Reliance 9.5%, Jio 5.6%, ICICI Bank 3%. Not a genuine small cap fund. SEBI inquiry adds risk.',alt:'Bandhan Small Cap offers genuine small cap exposure with just 0.7% large cap leak',bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'Bandhan Small Cap',cat:'Small Cap',ret5:22.5,retLabel:'5Y CAGR',exp:'0.51',regExp:1.42,alpha:'+5.7%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Only fund priced below what growth justifies. 0.7% large cap leak — genuine small cap. Best value in the entire category.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'Nippon India Small Cap',cat:'Small Cap',ret5:22.0,retLabel:'5Y CAGR',exp:'0.66',regExp:1.4,alpha:'+5.2%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Best absolute 5Y at 22% but at ₹66K Cr — largest SC fund. Too large for genuine small caps. Alpha compressing with AUM.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'Invesco India Small Cap',cat:'Small Cap',ret5:21.9,retLabel:'5Y CAGR',exp:'0.4',regExp:1.55,alpha:'+5.1%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Best net alpha after fees with the lowest expense at 0.40%. Our top value pick alongside Bandhan.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'HDFC Small Cap',cat:'Small Cap',ret5:20.0,retLabel:'5Y CAGR',exp:'0.67',regExp:1.44,alpha:'+3.2%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Strong track record from the Setalvad team. Delivering alpha at scale.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'HSBC Small Cap',cat:'Small Cap',ret5:20.0,retLabel:'5Y CAGR',exp:'0.71',regExp:1.62,alpha:'+3.2%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Zero large cap leak — the purest small cap fund in existence. What you buy is what you get.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'BOI AXA Small Cap',cat:'Small Cap',ret5:19.8,retLabel:'5Y CAGR',exp:'0.52',regExp:1.32,alpha:'+3.0%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Solid returns with genuine small cap exposure. Smaller fund with room to grow.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'Edelweiss Small Cap',cat:'Small Cap',ret5:19.7,retLabel:'5Y CAGR',exp:'0.45',regExp:1.58,alpha:'+2.9%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Textbook consistency — 3Y matches 5Y at 19.7%. Low expense means almost all alpha flows to you.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'Canara Robeco Small Cap',cat:'Small Cap',ret5:19.7,retLabel:'5Y CAGR',exp:'0.51',regExp:1.6,alpha:'+2.9%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Consistent returns at a low 0.51% expense. Good for SIP.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'Axis Small Cap',cat:'Small Cap',ret5:19.2,retLabel:'5Y CAGR',exp:'0.59',regExp:1.49,alpha:'+2.4%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Reasonable returns but fund has grown large for the small cap space.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'DSP Small Cap',cat:'Small Cap',ret5:19.1,retLabel:'5Y CAGR',exp:'0.81',regExp:1.75,alpha:'+2.3%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Solid performer with good alpha. Worth holding in an existing SIP.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'Sundaram Small Cap',cat:'Small Cap',ret5:18.8,retLabel:'5Y CAGR',exp:'0.83',regExp:1.9,alpha:'+2.0%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Moderate returns with reasonable expense. Fine for existing investors.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'Union Small Cap',cat:'Small Cap',ret5:18.8,retLabel:'5Y CAGR',exp:'0.96',regExp:2.15,alpha:'+2.0%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Moderate returns from a smaller fund. Decent for category.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'LIC MF Small Cap',cat:'Small Cap',ret5:18.5,retLabel:'5Y CAGR',exp:'1.04',regExp:2.2,alpha:'+1.7%',ac:'var(--tp)',verdict:'Underperforming',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Highest expense at 1.04%. That fee drag is killing returns in a category where cost matters.',alt:'Bandhan or Invesco Small Cap offer genuine alpha with low large-cap leak',bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'Franklin Smaller Companies',cat:'Small Cap',ret5:18.3,retLabel:'5Y CAGR',exp:'0.98',regExp:1.78,alpha:'+1.5%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Long track record with solid returns, though not the cheapest option.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'ICICI Pru Small Cap',cat:'Small Cap',ret5:18.2,retLabel:'5Y CAGR',exp:'0.79',regExp:1.59,alpha:'+1.4%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Adequate returns from a large fund house. Reliable but not exceptional.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'Tata Small Cap',cat:'Small Cap',ret5:18.2,retLabel:'5Y CAGR',exp:'0.41',regExp:1.48,alpha:'+1.4%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Low expense at 0.41% with solid returns. Good value for money.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'UTI Small Cap',cat:'Small Cap',ret5:17.6,retLabel:'5Y CAGR',exp:'0.65',regExp:1.7,alpha:'+0.8%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Moderate returns. Adequate for the category.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'ITI Small Cap',cat:'Small Cap',ret5:17.1,retLabel:'5Y CAGR',exp:'0.39',regExp:2.4,alpha:'+0.3%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Low expense ratio. Returns are moderate but fee-efficient.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'Kotak Small Cap',cat:'Small Cap',ret5:15.9,retLabel:'5Y CAGR',exp:'0.55',regExp:1.48,alpha:'-0.9%',ac:'var(--r600)',verdict:'Underperforming',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Trailing the Smallcap 250 index. One of the weaker performers in the category.',alt:'Bandhan or Invesco Small Cap offer genuine alpha with low large-cap leak',bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'SBI Small Cap',cat:'Small Cap',ret5:14.9,retLabel:'5Y CAGR',exp:'0.76',regExp:1.55,alpha:'-1.9%',ac:'var(--r600)',verdict:'Underperforming',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'AUM bloat at ₹34K Cr already hurting returns. 5Y trails the index. Exit candidate.',alt:'Bandhan or Invesco Small Cap offer genuine alpha with low large-cap leak',bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'ABSL Small Cap',cat:'Small Cap',ret5:14.1,retLabel:'5Y CAGR',exp:'0.91',regExp:1.71,alpha:'-2.7%',ac:'var(--r600)',verdict:'Underperforming',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Below index with a high 0.91% expense. Better small cap options available at half the cost.',alt:'Bandhan or Invesco Small Cap offer genuine alpha with low large-cap leak',bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'Mahindra Manulife Small Cap',cat:'Small Cap',ret5:23.5,retLabel:'3Y CAGR',exp:'0.44',regExp:1.72,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'No 5Y data. 3Y of 23.5% looks promising. Lowest expense at 0.44%.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'PGIM India Small Cap',cat:'Small Cap',ret5:14.5,retLabel:'3Y CAGR',exp:'0.57',regExp:1.78,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'3Y of 14.5% is below category average. Needs more time and better performance.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'Motilal Oswal Small Cap',cat:'Small Cap',ret5:11.8,retLabel:'1Y Return',exp:'0.73',regExp:1.68,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'Very new — only 1Y data. Wait for meaningful track record.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'},
+{name:'HDFC Flexi Cap',cat:'Flexi Cap',ret5:21.6,retLabel:'5Y CAGR',exp:'0.68',regExp:1.33,alpha:'+6.6%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'+5.5% alpha over the Nifty 500. Roshi Jain delivering at scale. One of the best risk-adjusted flexi caps.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Quant Flexi Cap',cat:'Flexi Cap',ret5:21.6,retLabel:'5Y CAGR',exp:'0.65',regExp:1.83,alpha:'+6.6%',ac:'var(--tp)',verdict:'Caution',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'High past returns but Quant AMC faces SEBI scrutiny. Concentrated bets that may not repeat. Governance risk.',alt:'Consider funds without governance concerns — SEBI inquiry is a serious red flag',bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'BOI Flexi Cap',cat:'Flexi Cap',ret5:21.1,retLabel:'5Y CAGR',exp:'0.56',regExp:1.36,alpha:'+6.1%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'+5.2% alpha — best risk-reward in flexi cap. Small fund at ₹980 Cr with the most room to run.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'JM Flexi Cap',cat:'Flexi Cap',ret5:19.2,retLabel:'5Y CAGR',exp:'0.65',regExp:1.84,alpha:'+4.2%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Best value in flexi cap — priced below what growth justifies. The cheapest quality fund in the category.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'PPFAS Flexi Cap',cat:'Flexi Cap',ret5:18.6,retLabel:'5Y CAGR',exp:'0.63',regExp:1.43,alpha:'+3.6%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'The gold standard. 12% international hedge no other Indian fund offers, decade-long track record under Rajeev Thakkar. Our top flexi cap pick.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Edelweiss Flexi Cap',cat:'Flexi Cap',ret5:17.4,retLabel:'5Y CAGR',exp:'0.43',regExp:1.89,alpha:'+2.4%',ac:'var(--g600)',verdict:'Strong pick',vc:'#16a34a',vbg:'rgba(240,253,244,0.5)',wbg:'rgba(240,253,244,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Consistent alpha at just 0.45% expense. One of the best fee-to-alpha ratios in any category.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Franklin India Flexi Cap',cat:'Flexi Cap',ret5:17.3,retLabel:'5Y CAGR',exp:'0.89',regExp:1.7,alpha:'+2.3%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Long pedigree. Returns are solid if not spectacular. Fine for existing investors.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'PGIM India Flexi Cap',cat:'Flexi Cap',ret5:17.0,retLabel:'5Y CAGR',exp:'0.88',regExp:1.79,alpha:'+2.0%',ac:'var(--tp)',verdict:'Underperforming',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Trailing the Nifty 500. Returns have not justified the active expense.',alt:'PPFAS Flexi Cap or a Nifty 500 Index Fund offer better risk-adjusted returns',bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'HSBC Flexi Cap',cat:'Flexi Cap',ret5:16.7,retLabel:'5Y CAGR',exp:'1.17',regExp:1.92,alpha:'+1.7%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Solid returns with reasonable expense. A good all-weather option.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Baroda BNP Flexi Cap',cat:'Flexi Cap',ret5:16.2,retLabel:'5Y CAGR',exp:'0.72',regExp:2.18,alpha:'+1.2%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Moderate returns at reasonable cost. Adequate but not a standout.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Bandhan Flexi Cap',cat:'Flexi Cap',ret5:16.0,retLabel:'5Y CAGR',exp:'1.14',regExp:1.86,alpha:'+1.0%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Reasonable performance from a newer offering. Building track record.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'ABSL Flexi Cap',cat:'Flexi Cap',ret5:15.8,retLabel:'5Y CAGR',exp:'0.86',regExp:1.66,alpha:'+0.8%',ac:'var(--tp)',verdict:'Underperforming',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Below benchmark despite large AUM. Consider PPFAS or an index fund instead.',alt:'PPFAS Flexi Cap or a Nifty 500 Index Fund offer better risk-adjusted returns',bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Kotak Flexi Cap',cat:'Flexi Cap',ret5:15.7,retLabel:'5Y CAGR',exp:'0.59',regExp:1.44,alpha:'+0.7%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Large fund performing in line with the market. Fine to hold, not compelling to buy.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Canara Robeco Flexi Cap',cat:'Flexi Cap',ret5:15.5,retLabel:'5Y CAGR',exp:'0.53',regExp:1.69,alpha:'+0.5%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Consistent returns at moderate expense. Solid for existing SIPs.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Mahindra Manulife Flexi Cap',cat:'Flexi Cap',ret5:15.3,retLabel:'5Y CAGR',exp:'0.48',regExp:2.05,alpha:'+0.3%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Moderate returns from a smaller fund. Room to grow.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Union Flexi Cap',cat:'Flexi Cap',ret5:15.0,retLabel:'5Y CAGR',exp:'0.92',regExp:2.03,alpha:'+0.0%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Adequate returns from a smaller fund.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'DSP Flexi Cap',cat:'Flexi Cap',ret5:15.0,retLabel:'5Y CAGR',exp:'0.61',regExp:1.72,alpha:'+0.0%',ac:'var(--g600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Competitive returns from a solid fund manager with good process.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'LIC MF Flexi Cap',cat:'Flexi Cap',ret5:14.5,retLabel:'5Y CAGR',exp:'0.85',regExp:2.32,alpha:'-0.5%',ac:'var(--r600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Moderate returns. Fine for existing investors.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'UTI Flexi Cap',cat:'Flexi Cap',ret5:14.2,retLabel:'5Y CAGR',exp:'0.89',regExp:1.68,alpha:'-0.8%',ac:'var(--r600)',verdict:'Worth switching',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Most expensive valuation in the category. Significantly trailing benchmark. Clear switch candidate.',alt:'PPFAS Flexi Cap or a Nifty 500 Index Fund offer better risk-adjusted returns',bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Tata Flexi Cap',cat:'Flexi Cap',ret5:14.0,retLabel:'5Y CAGR',exp:'0.62',regExp:1.88,alpha:'-1.0%',ac:'var(--r600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Moderate returns from a smaller fund. Building its flexi cap track record.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'ITI Flexi Cap',cat:'Flexi Cap',ret5:14.0,retLabel:'5Y CAGR',exp:'0.85',regExp:1.99,alpha:'-1.0%',ac:'var(--r600)',verdict:'Decent',vc:'#d97706',vbg:'rgba(255,251,235,0.5)',wbg:'rgba(255,251,235,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Small fund with moderate returns. Still building track record.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Motilal Oswal Flexi Cap',cat:'Flexi Cap',ret5:13.8,retLabel:'5Y CAGR',exp:'0.87',regExp:1.71,alpha:'-1.2%',ac:'var(--r600)',verdict:'Underperforming',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Concentrated 17-stock portfolio trailing the Nifty 500. High concentration risk with low reward.',alt:'PPFAS Flexi Cap or a Nifty 500 Index Fund offer better risk-adjusted returns',bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'SBI Flexi Cap',cat:'Flexi Cap',ret5:13.2,retLabel:'5Y CAGR',exp:'0.64',regExp:1.66,alpha:'-1.8%',ac:'var(--r600)',verdict:'Underperforming',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Below benchmark from a large fund house. A Nifty 500 index fund would do better at 0.10%.',alt:'PPFAS Flexi Cap or a Nifty 500 Index Fund offer better risk-adjusted returns',bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'ICICI Pru Flexi Cap',cat:'Flexi Cap',ret5:21.1,retLabel:'3Y CAGR',exp:'0.77',regExp:1.57,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'No 5Y data. 3Y of 21.1% is strong under Naren. Building track record.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Invesco India Flexi Cap',cat:'Flexi Cap',ret5:22.0,retLabel:'3Y CAGR',exp:'0.7',regExp:1.85,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'3Y of 22.0% is solid but 1Y of -1.9% shows recent weakness. Mixed signals.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'WhiteOak Capital Flexi Cap',cat:'Flexi Cap',ret5:19.8,retLabel:'3Y CAGR',exp:'0.42',regExp:1.77,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'3Y decent but 1Y of just 2.1% is concerning. Needs more consistent performance.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Nippon India Flexi Cap',cat:'Flexi Cap',ret5:18.5,retLabel:'3Y CAGR',exp:'0.78',regExp:1.73,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Building track record. Moderate early returns. Needs more time.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Sundaram Flexi Cap',cat:'Flexi Cap',ret5:18.0,retLabel:'3Y CAGR',exp:'0.72',regExp:2.04,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'New offering at 3Y of 18.0%. Needs more time to prove itself.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'Helios Flexi Cap',cat:'Flexi Cap',ret5:15.0,retLabel:'1Y Return',exp:'0.72',regExp:1.79,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Very new — only 1Y data. Samir Arora is experienced but fund needs time.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'NJ Flexi Cap',cat:'Flexi Cap',ret5:12.0,retLabel:'1Y Return',exp:'0.52',regExp:1.96,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Flexi caps offer broad exposure. PPFAS is the gold standard with 12% international hedge.',why:'Very new fund. Wait for meaningful performance data.',alt:null,bName:'Nifty 500',bRet:15.0,bExp:'0.10'},
+{name:'WhiteOak Capital Large Cap',cat:'Large Cap',ret5:19.5,retLabel:'3Y CAGR',exp:'0.61',regExp:2.14,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'No 5-year track record. 3Y returns look promising but wait for a full market cycle.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Quant Large Cap',cat:'Large Cap',ret5:18.3,retLabel:'3Y CAGR',exp:'0.52',regExp:1.94,alpha:'N/A',ac:'var(--tm)',verdict:'Caution',vc:'#dc2626',vbg:'rgba(254,242,242,0.5)',wbg:'rgba(254,242,242,0.15)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'No 5-year data plus Quant AMC faces SEBI front-running inquiry. Governance risk outweighs any return potential.',alt:'Consider funds without governance concerns — SEBI inquiry is a serious red flag',bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Motilal Oswal Large Cap',cat:'Large Cap',ret5:12.4,retLabel:'1Y Return',exp:'0.81',regExp:1.95,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Very new fund with limited history. Consider proven alternatives like Nippon LC or an index fund.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Bank of India Large Cap',cat:'Large Cap',ret5:19.0,retLabel:'3Y CAGR',exp:'1.01',regExp:2.44,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'28 of 30 active large cap funds failed to beat the Nifty 100 index over 5 years.',why:'Tiny fund at 206 Cr AUM with no meaningful track record. Consider established alternatives.',alt:null,bName:'Nifty 100',bRet:15.0,bExp:'0.10'},
+{name:'Helios Mid Cap',cat:'Mid Cap',ret5:0,retLabel:'Too new',exp:'0.56',regExp:2.14,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Very new fund — no meaningful track record. Wait for data.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Bank of India Mid Cap',cat:'Mid Cap',ret5:0,retLabel:'Too new',exp:'1.12',regExp:2.23,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Midcaps at 31.6× PE — right at the 5-year median. No safety margin. SIP only.',why:'Very new and small at just 667 Cr. 1.12% expense is pricey for an unproven fund.',alt:null,bName:'Nifty Midcap 150',bRet:20.9,bExp:'0.15'},
+{name:'Baroda BNP Small Cap',cat:'Small Cap',ret5:10.8,retLabel:'1Y Return',exp:'0.95',regExp:1.85,alpha:'N/A',ac:'var(--tm)',verdict:'Too early to tell',vc:'#8a9990',vbg:'rgba(0,0,0,0.04)',wbg:'rgba(0,0,0,0.02)',ctx:'Small caps at 25.4× PE — 10% below 5-year median. Best risk-reward right now, but only via active funds.',why:'New fund still building track record. Consider proven alternatives like Bandhan or Edelweiss.',alt:null,bName:'Nifty Smallcap 250',bRet:16.8,bExp:'0.12'}
+];
+
+/* SEARCH */
+function onSearch(){
+  const q=document.getElementById('searchBox').value.toLowerCase().trim();
+  const d=document.getElementById('searchDrop');
+  if(q.length<2){d.classList.remove('show');return}
+  const m=F.filter(f=>f.name.toLowerCase().includes(q)||f.cat.toLowerCase().includes(q));
+  if(!m.length){d.innerHTML='<div style="padding:16px;color:var(--tm);font-size:13px;text-align:center">No funds found</div>';d.classList.add('show');return}
+  d.innerHTML=m.slice(0,6).map((f,i)=>{
+    return`<div class="sd-item" onclick="openFund(${F.indexOf(f)})"><div><div class="sd-name">${f.name}</div><div class="sd-cat">${f.cat}</div></div><div class="sd-score" style="color:${f.vc};background:${f.vbg};font-size:11px;font-weight:700;padding:5px 12px;border-radius:100px;width:auto;height:auto">${f.verdict}</div></div>`;
+  }).join('');
+  d.classList.add('show');
+}
+function qSearch(q){document.getElementById('searchBox').value=q;onSearch()}
+function qOpen(name){
+  var idx=F.findIndex(f=>f.name===name);
+  if(idx>=0){document.getElementById('searchBox').value=name;document.getElementById('searchDrop').classList.remove('show');openFund(idx);}
+  else{document.getElementById('searchBox').value=name;onSearch();}
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.search-wrap'))document.getElementById('searchDrop').classList.remove('show')});
+
+// Show PPFAS card by default on page load
+setTimeout(function(){var idx=F.findIndex(f=>f.name==='PPFAS Flexi Cap');if(idx>=0)openFund(idx);},100);
+
+function openFund(i){
+  const f=F[i];
+  const dirExp=parseFloat(f.exp);
+  const regExp=f.regExp||dirExp+0.85;
+  const gap=Math.round((regExp-dirExp)*100)/100;
+  const savePer10L=Math.round(gap*10000);
+  const maxExp=Math.max(regExp,2.5);
+  const dirW=Math.round((dirExp/maxExp)*100);
+  const gapW=Math.round((gap/maxExp)*100);
+
+  const altHtml=f.alt?`<div class="fr-alt"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--g600)" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg><span><strong>Something to consider:</strong> ${f.alt}</span></div>`:'';
+
+  const feeHtml=`<div class="fr-fee">
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <div style="display:flex;gap:2px;flex:1;height:6px;border-radius:3px;overflow:hidden;background:rgba(0,0,0,0.03)">
+          <div style="width:${dirW}%;background:var(--g500);border-radius:3px"></div>
+          <div style="width:${gapW}%;background:var(--r500);border-radius:3px;opacity:0.7"></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--tm)">
+        <span>Direct: <strong style="color:var(--g700)">${f.exp}%</strong></span>
+        <span>Regular: <strong style="color:var(--r600)">${regExp.toFixed(2)}%</strong></span>
+      </div>
+    </div>
+    <div class="fr-fee-save">
+      <div class="fr-fee-save-num">${savePer10L>0?'₹'+savePer10L.toLocaleString('en-IN'):''}</div>
+      <div class="fr-fee-save-label">${savePer10L>0?'extra/yr on ₹10L if Regular':''}</div>
+    </div>
+  </div>`;
+
+  document.getElementById('fundResult').innerHTML=`
+    <div class="fr">
+      <div class="fr-top">
+        <div>
+          <div class="fr-name">${f.name}</div>
+          <div class="fr-cat">${f.cat} · ${f.exp}% expense (direct)</div>
+        </div>
+        <div class="fr-verdict" style="background:${f.vbg};color:${f.vc}">${f.verdict}</div>
+      </div>
+      <div class="fr-metrics">
+        <div class="fr-m"><div class="fr-m-val">${f.ret5}%</div><div class="fr-m-label">${f.retLabel}</div></div>
+        <div class="fr-m"><div class="fr-m-val">${f.bRet}%</div><div class="fr-m-label">${f.bName} (${f.bExp}%)</div></div>
+        <div class="fr-m"><div class="fr-m-val" style="color:${f.ac}">${f.alpha}</div><div class="fr-m-label">vs benchmark</div></div>
+      </div>
+      ${feeHtml}
+      <div class="fr-ctx">${f.ctx}</div>
+      <div class="fr-why" style="background:${f.wbg};border:1px solid ${f.vbg}">${f.why}</div>
+      ${altHtml}
+      <a class="fr-ask" href="kompound-intelligence.html?fund=${encodeURIComponent(f.name)}" id="frAskLink">
+        <div style="min-width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#dcfce7,#bbf7d0);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1.5px solid rgba(34,197,94,0.12)">
+          <svg viewBox="0 0 48 48" width="14" height="14" fill="none"><path d="M4 44C4 44 14 42 22 32C30 22 34 14 40 8" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="6" r="3.5" fill="#22c55e"/></svg>
+        </div>
+        <div style="flex:1"><div style="font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:var(--tp)">Get the full picture from Kompound</div><div style="font-size:12px;color:var(--tm)">What to do, when to switch, and how much to allocate</div></div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--g600)" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  `;
+  document.getElementById('fundResult').classList.add('show');
+  document.getElementById('searchDrop').classList.remove('show');
+  setTimeout(()=>document.getElementById('fundResult').scrollIntoView({behavior:'smooth',block:'nearest'}),100);
+}
+
+/* CONVERSATION TABS */
+function animateConv(id){
+  const area=document.getElementById('conv'+id);
+  const msgs=area.querySelectorAll('.cm,.cm-card');
+  msgs.forEach(m=>m.classList.remove('show'));
+  msgs.forEach(m=>{const d=parseInt(m.dataset.d)||500;setTimeout(()=>m.classList.add('show'),d)});
+}
+function showConv(id){
+  document.querySelectorAll('.conv-area').forEach(a=>a.classList.remove('active'));
+  document.querySelectorAll('.conv-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('conv'+id).classList.add('active');
+  document.querySelectorAll('.conv-tab')[id-1].classList.add('active');
+  animateConv(id);
+}
+const convObs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){
+  animateConv(1);
+  convObs.unobserve(x.target);
+}})},{threshold:0.3});
+convObs.observe(document.querySelector('.device'));
+
+/* WAITLIST */
+function joinWL(){
+  const b=document.getElementById('ctaBtn');
+  b.textContent='Welcome aboard! ✓';b.style.background='var(--g600)';b.style.pointerEvents='none';
+}
+</script>
+
+<a class="ask-float" href="kompound-intelligence.html">
+  <svg viewBox="0 0 48 48" width="16" height="16" fill="none"><path d="M4 44C4 44 14 42 22 32C30 22 34 14 40 8" stroke="#86efac" stroke-width="4" stroke-linecap="round"/><circle cx="42" cy="6" r="3.5" fill="#22c55e"/></svg>
+  Ask Kompound
+</a>
+</body>
+</html>

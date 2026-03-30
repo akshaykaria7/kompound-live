@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kompound — Onboarding</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap');
+
+:root {
+  --tp:#0a0f0c;--ts:#2d3830;--tt:#556259;--tm:#8a9990;
+  --g50:#f0fdf4;--g100:#dcfce7;--g200:#bbf7d0;--g300:#86efac;
+  --g400:#4ade80;--g500:#22c55e;--g600:#16a34a;--g700:#15803d;--g800:#166534;
+  --r50:#fef2f2;--r100:#fee2e2;--r500:#ef4444;--r600:#dc2626;--r700:#b91c1c;
+  --a50:#fffbeb;--a100:#fef3c7;--a500:#f59e0b;--a600:#d97706;
+  --bg:#f8faf9;
+  --gb:rgba(0,0,0,0.05);--gbb:rgba(0,0,0,0.07);
+  --glass:rgba(255,255,255,0.55);--glass-s:rgba(255,255,255,0.8);
+  --card-shadow:0 2px 8px rgba(0,0,0,0.02),0 8px 24px rgba(0,0,0,0.04);
+  --card-shadow-lg:0 2px 8px rgba(0,0,0,0.02),0 16px 48px rgba(0,0,0,0.06);
+  /* Compat aliases */
+  --text-primary: var(--tp);
+  --text-secondary: var(--ts);
+  --text-tertiary: var(--tt);
+  --text-muted: var(--tm);
+  --green-50: var(--g50); --green-100: var(--g100); --green-200: var(--g200);
+  --green-400: var(--g400); --green-500: var(--g500); --green-600: var(--g600);
+  --green-700: var(--g700); --green-800: var(--g800);
+  --red-50: var(--r50); --red-100: var(--r100); --red-500: var(--r500);
+  --red-600: var(--r600); --red-700: var(--r700);
+  --amber-50: var(--a50); --amber-100: var(--a100); --amber-500: var(--a500); --amber-600: var(--a600);
+  --border: rgba(0,0,0,0.07);
+  --border-light: rgba(0,0,0,0.04);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background: var(--bg);
+  color: var(--tp);
+  min-height:100vh;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.015'/%3E%3C/svg%3E");pointer-events:none;z-index:9999}
+
+/* ═══ LAYOUT ═══ */
+.app {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  padding:20px;
+  position:relative;
+}
+
+.bg-blob {
+  position:fixed; border-radius:50%; pointer-events:none; z-index:0;
+}
+.bg-blob-1 {
+  width:600px; height:500px; top:-150px; right:-100px;
+  background:radial-gradient(ellipse at center, rgba(187,247,208,0.3) 0%, transparent 70%);
+}
+.bg-blob-2 {
+  width:500px; height:400px; bottom:-100px; left:-80px;
+  background:radial-gradient(ellipse at center, rgba(254,235,199,0.25) 0%, transparent 70%);
+}
+.bg-blob-3 {
+  width:350px; height:300px; top:40%; left:50%;
+  background:radial-gradient(ellipse at center, rgba(209,250,229,0.2) 0%, transparent 65%);
+}
+
+.onboarding {
+  width:100%;
+  max-width:560px;
+  position:relative;
+  z-index:1;
+}
+
+.step {
+  display:none;
+  animation:stepIn 0.5s ease;
+}
+.step.active { display:block; }
+
+@keyframes stepIn {
+  from { opacity:0; transform:translateY(16px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+/* Logo */
+.logo {
+  display:flex; align-items:center; gap:10px; margin-bottom:32px;
+}
+.logo svg { flex-shrink:0; }
+.logo-name {
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:18px;
+  color:var(--text-primary); letter-spacing:-0.5px;
+}
+
+/* Progress */
+.progress {
+  display:flex; gap:6px; margin-bottom:36px;
+}
+.progress-dot {
+  height:3px; flex:1; border-radius:3px;
+  background:var(--border); transition:all 0.4s ease;
+}
+.progress-dot.done { background:var(--green-500); }
+.progress-dot.current { background:var(--green-400); box-shadow:0 0 8px rgba(34,197,94,0.3); }
+
+/* Headings */
+.step-title {
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:28px;
+  color:var(--text-primary); letter-spacing:-0.8px; line-height:1.2;
+  margin-bottom:8px;
+}
+.step-sub {
+  font-size:15px; color:var(--text-tertiary); line-height:1.6;
+  margin-bottom:28px;
+}
+.step-sub strong { color:var(--text-secondary); font-weight:600; }
+
+/* Cards */
+.ob-card {
+  background:rgba(255,255,255,0.7);
+  backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(0,0,0,0.05);
+  border-radius:16px; padding:24px;
+  box-shadow:0 1px 2px rgba(0,0,0,0.03), 0 8px 32px rgba(0,0,0,0.04);
+}
+
+/* Primary button */
+.btn-primary {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:14px 32px; border-radius:12px;
+  background:var(--green-700); color:#fff;
+  font-family:'DM Sans',sans-serif; font-size:15px; font-weight:600;
+  border:none; cursor:pointer;
+  transition:all 0.2s;
+  box-shadow:0 1px 3px rgba(21,128,61,0.2), 0 4px 12px rgba(21,128,61,0.15);
+}
+.btn-primary:hover { background:var(--green-800); transform:translateY(-1px); box-shadow:0 2px 6px rgba(21,128,61,0.25), 0 8px 20px rgba(21,128,61,0.2); }
+.btn-primary:active { transform:translateY(0); }
+
+.btn-secondary {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:10px 20px; border-radius:10px;
+  background:none; border:1px solid var(--border);
+  font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500;
+  color:var(--text-tertiary); cursor:pointer;
+  transition:all 0.2s;
+}
+.btn-secondary:hover { border-color:var(--green-400); color:var(--green-700); background:var(--green-50); }
+
+.btn-row { display:flex; gap:12px; align-items:center; margin-top:24px; }
+
+/* Trust */
+.trust-line {
+  display:flex; align-items:center; gap:6px; margin-top:14px;
+  font-size:11.5px; color:var(--text-muted);
+}
+.trust-line svg { flex-shrink:0; }
+
+
+/* ═══ STEP 1 — WELCOME ═══ */
+.welcome-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:5px 12px; border-radius:20px;
+  background:var(--green-50); border:1px solid var(--green-200);
+  font-size:12px; font-weight:500; color:var(--green-700);
+  margin-bottom:20px;
+}
+.welcome-badge .dot {
+  width:6px; height:6px; border-radius:50%; background:var(--green-500);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity:1; } 50% { opacity:0.4; }
+}
+
+.welcome-title {
+  font-family:'Outfit',sans-serif; font-weight:800; font-size:36px;
+  color:var(--text-primary); letter-spacing:-1.2px; line-height:1.15;
+  margin-bottom:12px;
+}
+.welcome-title span { color:var(--green-600); }
+
+.welcome-sub {
+  font-size:16px; color:var(--text-tertiary); line-height:1.65;
+  margin-bottom:32px; max-width:440px;
+}
+
+.what-we-do {
+  display:flex; flex-direction:column; gap:14px;
+  margin-bottom:32px;
+}
+.wwd-item {
+  display:flex; align-items:flex-start; gap:12px;
+}
+.wwd-icon {
+  width:36px; height:36px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; font-size:16px;
+}
+.wwd-icon.watch { background:rgba(220,252,231,0.5); }
+.wwd-icon.read { background:rgba(254,243,199,0.5); }
+.wwd-icon.act { background:rgba(219,234,254,0.5); }
+.wwd-text {
+  font-size:14px; color:var(--text-secondary); line-height:1.5;
+}
+.wwd-text strong { color:var(--text-primary); font-weight:600; }
+
+
+/* ═══ STEP 2 — PAN ═══ */
+.pan-label {
+  font-family:'Outfit',sans-serif; font-size:11px; font-weight:600;
+  letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted);
+  margin-bottom:8px;
+}
+.pan-input {
+  width:100%; padding:16px 18px;
+  font-family:'DM Sans',sans-serif; font-size:18px; font-weight:600;
+  letter-spacing:3px; color:var(--text-primary);
+  background:rgba(255,255,255,0.8); border:1.5px solid var(--border);
+  border-radius:12px; outline:none;
+  transition:border-color 0.2s;
+  text-transform:uppercase;
+}
+.pan-input::placeholder {
+  font-size:15px; font-weight:400; letter-spacing:0; color:var(--text-muted);
+  text-transform:none;
+}
+.pan-input:focus { border-color:var(--green-400); box-shadow:0 0 0 3px rgba(34,197,94,0.1); }
+
+.security-badges {
+  display:flex; flex-wrap:wrap; gap:8px; margin-top:18px;
+}
+.sec-badge {
+  display:flex; align-items:center; gap:5px;
+  padding:4px 10px; border-radius:6px;
+  background:rgba(255,255,255,0.6); border:1px solid var(--border-light);
+  font-size:11px; color:var(--text-muted); font-weight:500;
+}
+
+
+/* ═══ STEP 3 — SCANNING ═══ */
+.scan-container { text-align:center; padding:20px 0; }
+
+.scan-ring-wrap {
+  width:120px; height:120px; margin:0 auto 28px;
+  position:relative;
+}
+.scan-ring {
+  width:100%; height:100%;
+  border:3px solid var(--border-light);
+  border-top-color:var(--green-500);
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.scan-icon {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  font-size:32px;
+}
+
+.scan-status {
+  font-family:'Outfit',sans-serif; font-weight:600; font-size:18px;
+  color:var(--text-primary); margin-bottom:6px;
+}
+.scan-detail {
+  font-size:13px; color:var(--text-muted); margin-bottom:24px;
+}
+
+.fund-found {
+  display:flex; align-items:center; gap:12px;
+  padding:12px 16px; border-radius:10px;
+  background:rgba(255,255,255,0.5); border:1px solid var(--border-light);
+  margin-bottom:8px;
+  opacity:0; transform:translateX(-12px);
+  transition:all 0.4s ease;
+}
+.fund-found.show { opacity:1; transform:translateX(0); }
+
+.fund-found-dot {
+  width:8px; height:8px; border-radius:50%; flex-shrink:0;
+}
+.fund-found-dot.green { background:var(--green-500); }
+.fund-found-dot.amber { background:var(--amber-500); }
+.fund-found-dot.red { background:var(--red-500); }
+
+.fund-found-name {
+  font-size:13.5px; font-weight:500; color:var(--text-secondary); flex:1; text-align:left;
+}
+.fund-found-val {
+  font-family:'Outfit',sans-serif; font-size:13px; font-weight:600;
+  color:var(--text-primary);
+}
+
+.scan-flag {
+  margin-top:12px; padding:10px 14px;
+  border-radius:10px;
+  background:rgba(254,226,226,0.15);
+  border:1px solid rgba(220,38,38,0.1);
+  font-size:12px; color:var(--red-700); font-weight:500;
+  display:flex; align-items:center; gap:8px;
+  opacity:0; transition:opacity 0.4s;
+}
+.scan-flag.show { opacity:1; }
+
+
+/* ═══ STEP 4 — FIRST INSIGHT ═══ */
+.insight-header {
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:20px;
+}
+.insight-avatar {
+  width:40px; height:40px; border-radius:50%;
+  background:linear-gradient(135deg, #dcfce7, #bbf7d0);
+  display:flex; align-items:center; justify-content:center;
+  border:1.5px solid rgba(34,197,94,0.2);
+}
+.insight-from {
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:14px;
+  color:var(--text-primary);
+}
+.insight-time {
+  font-size:11px; color:var(--green-600); font-weight:500;
+}
+
+.health-strip {
+  display:flex; align-items:center; gap:10px;
+  padding:14px 18px; border-radius:12px;
+  background:rgba(255,255,255,0.6); border:1px solid var(--border-light);
+  margin-bottom:16px;
+}
+.health-dot {
+  width:12px; height:12px; border-radius:50%; flex-shrink:0;
+  box-shadow:0 0 0 3px rgba(34,197,94,0.15);
+}
+.health-dot.green { background:var(--green-500); }
+.health-dot.amber { background:var(--amber-500); box-shadow:0 0 0 3px rgba(245,158,11,0.15); }
+.health-text {
+  font-size:15px; font-weight:500; color:var(--text-primary);
+}
+.health-text span { color:var(--green-700); font-weight:700; }
+.health-text .warn { color:var(--amber-600); }
+.health-text .bad { color:var(--red-600); }
+
+.sharp-insight {
+  padding:18px 20px; border-radius:14px;
+  background:linear-gradient(135deg, rgba(254,226,226,0.15), rgba(254,226,226,0.05));
+  border:1px solid rgba(220,38,38,0.1);
+  margin-bottom:16px;
+}
+.si-tag {
+  font-family:'Outfit',sans-serif; font-size:9px; font-weight:700;
+  letter-spacing:2px; text-transform:uppercase;
+  color:var(--red-600); margin-bottom:6px;
+}
+.si-title {
+  font-family:'Outfit',sans-serif; font-size:16px; font-weight:700;
+  color:var(--text-primary); margin-bottom:6px; letter-spacing:-0.3px;
+}
+.si-body {
+  font-size:13.5px; color:var(--text-secondary); line-height:1.6;
+}
+.si-body strong { color:var(--red-700); font-weight:600; }
+.si-body .hl-g { color:var(--green-700); font-weight:600; }
+
+/* ₹/₹1 mini visual */
+.rs-compare {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:10px; margin-top:12px;
+}
+
+.rs-box {
+  padding:12px; border-radius:10px;
+  text-align:center;
+}
+
+.rs-box.bad {
+  background:rgba(254,226,226,0.3);
+  border:1px solid rgba(220,38,38,0.08);
+}
+
+.rs-box.good {
+  background:rgba(220,252,231,0.3);
+  border:1px solid rgba(34,197,94,0.08);
+}
+
+.rs-box-label {
+  font-size:11px; color:var(--text-muted); margin-bottom:2px;
+}
+
+.rs-box-fund {
+  font-family:'Outfit',sans-serif; font-size:11px; font-weight:600;
+  color:var(--text-primary); margin-bottom:6px;
+}
+
+.rs-box-score {
+  font-family:'Outfit',sans-serif; font-weight:900;
+  font-size:24px; letter-spacing:-0.8px;
+  line-height:1;
+}
+
+.rs-box.bad .rs-box-score { color:var(--red-600); }
+.rs-box.good .rs-box-score { color:var(--green-600); }
+
+.rs-box-verdict {
+  font-size:10px; font-weight:500; margin-top:2px;
+}
+.rs-box.bad .rs-box-verdict { color:var(--red-700); }
+.rs-box.good .rs-box-verdict { color:var(--green-700); }
+
+.portfolio-sum {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  margin-bottom:16px;
+}
+.ps-item {
+  padding:12px 14px; border-radius:10px;
+  background:rgba(255,255,255,0.5); border:1px solid var(--border-light);
+}
+.ps-label {
+  font-size:11px; color:var(--text-muted); margin-bottom:4px;
+}
+.ps-val {
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:18px;
+  color:var(--text-primary); letter-spacing:-0.5px;
+}
+.ps-val.green { color:var(--green-600); }
+
+.insight-note {
+  font-size:12.5px; color:var(--text-tertiary); line-height:1.6;
+  padding:12px 14px; border-radius:10px;
+  background:var(--green-50); border:1px solid var(--green-100);
+  margin-bottom:4px;
+}
+.insight-note strong { color:var(--green-800); }
+/* ═══ FUND CAROUSEL ═══ */
+.fund-carousel-wrap {
+  position:relative; margin-bottom:16px;
+}
+.fund-carousel {
+  display:flex; gap:12px;
+  overflow-x:auto; scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none; padding-bottom:2px;
+}
+.fund-carousel::-webkit-scrollbar { display:none; }
+.fund-slide {
+  flex:0 0 100%; scroll-snap-align:start;
+  padding:18px 20px; border-radius:14px;
+  background:linear-gradient(135deg, rgba(254,226,226,0.15), rgba(254,226,226,0.05));
+  border:1px solid rgba(220,38,38,0.1);
+  box-sizing:border-box;
+}
+.carousel-nav {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-top:10px;
+}
+.carousel-dots {
+  display:flex; gap:5px; justify-content:center; flex:1;
+}
+.carousel-dot {
+  width:5px; height:5px; border-radius:50%;
+  background:var(--border-light); transition:background 0.2s, width 0.2s;
+}
+.carousel-dot.active {
+  background:var(--red-400); width:14px; border-radius:3px;
+}
+.carousel-arrow {
+  width:28px; height:28px; border-radius:50%;
+  background:rgba(255,255,255,0.7); border:1px solid var(--border-light);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; font-size:13px; color:var(--text-secondary);
+  transition:all 0.15s; flex-shrink:0; user-select:none;
+}
+.carousel-arrow:hover { background:var(--glass-s); border-color:#86efac; color:var(--green-700); }
+.carousel-arrow.disabled { opacity:0.3; pointer-events:none; }
+.slide-counter {
+  font-size:10px; font-weight:600; color:var(--text-muted);
+  letter-spacing:0.5px; text-align:right; margin-bottom:6px;
+}
+
+
+
+
+/* ═══ STEP 5 — ACTION PLAN ═══ */
+.ap-intro {
+  font-size:13.5px; color:var(--text-secondary); line-height:1.6;
+  margin-bottom:20px;
+}
+.ap-card {
+  border-radius:14px; border:1px solid var(--border-light);
+  background:var(--glass-s); margin-bottom:12px;
+  overflow:hidden; transition:box-shadow 0.2s;
+}
+.ap-card-header {
+  padding:16px 18px; cursor:pointer;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+.ap-card-header:hover { background:rgba(248,250,249,0.8); }
+.ap-fund-meta { flex:1; min-width:0; }
+.ap-fund-name {
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:14px;
+  color:var(--text-primary); letter-spacing:-0.2px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.ap-fund-badge {
+  display:inline-block; font-size:10px; font-weight:600;
+  background:rgba(220,38,38,0.08); color:var(--red-600);
+  padding:2px 7px; border-radius:20px; margin-top:3px; letter-spacing:0.3px;
+}
+.ap-fund-badge.green { background:rgba(34,197,94,0.1); color:var(--green-700); }
+.ap-switch-arrow {
+  font-size:18px; color:var(--text-muted); flex-shrink:0;
+  transition:transform 0.2s;
+}
+.ap-card.open .ap-switch-arrow { transform:rotate(90deg); }
+
+
+/* Question panel */
+.ap-question {
+  padding:0 18px 16px; display:none;
+}
+.ap-card.open .ap-question { display:block; }
+.ap-q-row {
+  display:flex; align-items:center; justify-content:space-between;
+  background:var(--green-50); border:1px solid var(--green-100);
+  border-radius:10px; padding:12px 14px; margin-bottom:10px;
+}
+.ap-q-text {
+  font-size:13px; color:var(--text-primary); font-weight:500; flex:1;
+}
+.ap-q-text strong { color:var(--green-700); }
+.ap-btn-row { display:flex; gap:8px; flex-shrink:0; }
+.ap-btn {
+  font-family:'Outfit',sans-serif; font-size:12px; font-weight:600;
+  padding:7px 14px; border-radius:20px; border:none; cursor:pointer;
+  transition:all 0.15s;
+}
+.ap-btn.yes {
+  background:var(--green-600); color:#fff;
+}
+.ap-btn.yes:hover { background:var(--green-700); }
+.ap-btn.no {
+  background:rgba(0,0,0,0.05); color:var(--text-secondary);
+}
+.ap-btn.no:hover { background:rgba(0,0,0,0.09); }
+
+/* Tax reveal panel */
+.ap-tax-reveal {
+  display:none; margin-top:2px;
+  border-radius:10px; overflow:hidden;
+  border:1px solid rgba(245,158,11,0.25);
+  background:linear-gradient(135deg,rgba(255,251,235,0.8),rgba(255,247,221,0.4));
+}
+.ap-tax-reveal.show { display:block; animation:slideDown 0.25s ease; }
+@keyframes slideDown { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+.ap-tax-header {
+  display:flex; align-items:center; gap:8px;
+  padding:12px 14px 8px;
+}
+.ap-tax-emoji { font-size:18px; }
+.ap-tax-title {
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:13.5px;
+  color:var(--amber-600);
+}
+.ap-tax-body {
+  padding:0 14px 12px; font-size:12.5px; color:var(--text-secondary);
+  line-height:1.65;
+}
+.ap-tax-body strong { color:var(--text-primary); font-weight:600; }
+.ap-tax-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:8px;
+  margin:10px 0 4px;
+}
+.ap-tax-stat {
+  background:rgba(255,255,255,0.7); border-radius:8px;
+  padding:9px 11px; border:1px solid rgba(245,158,11,0.15);
+}
+.ap-tax-stat-label { font-size:10px; color:var(--text-muted); margin-bottom:2px; font-weight:500; }
+.ap-tax-stat-val { font-family:'Outfit',sans-serif; font-weight:700; font-size:15px; color:var(--text-primary); }
+.ap-tax-verdict {
+  font-size:12px; font-weight:600; margin-top:10px;
+  padding:8px 10px; border-radius:8px;
+  background:rgba(34,197,94,0.08); color:var(--green-700);
+  border:1px solid rgba(34,197,94,0.15);
+}
+.ap-keep-note {
+  display:none; margin-top:4px;
+  padding:10px 12px; border-radius:10px;
+  background:rgba(0,0,0,0.03); border:1px solid var(--border-light);
+  font-size:12px; color:var(--text-tertiary); line-height:1.5;
+}
+.ap-keep-note.show { display:block; }
+
+/* CTA strip at bottom */
+.ap-cta-strip {
+  margin-top:20px; padding:18px 20px; border-radius:14px;
+  background:linear-gradient(135deg,var(--green-50),#f0fdf4);
+  border:1px solid var(--green-100);
+  text-align:center;
+}
+.ap-cta-title {
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:15px;
+  color:var(--text-primary); margin-bottom:4px; letter-spacing:-0.3px;
+}
+.ap-cta-sub { font-size:12px; color:var(--text-secondary); margin-bottom:14px; line-height:1.5; }
+
+
+/* ═══ STEP 6 — ACTION SUMMARY ═══ */
+.action-section { margin-bottom:22px; }
+.action-section-title {
+  font-size:10px; font-weight:700; letter-spacing:1.8px; text-transform:uppercase;
+  color:var(--text-muted); margin-bottom:10px;
+}
+.action-pill-list { display:flex; flex-direction:column; gap:8px; }
+.action-pill {
+  display:flex; align-items:flex-start; gap:12px;
+  padding:13px 16px; border-radius:12px;
+  background:var(--glass-s); border:1px solid var(--gbb);
+}
+.action-pill-icon {
+  font-size:18px; flex-shrink:0; margin-top:1px;
+}
+.action-pill-body { flex:1; min-width:0; }
+.action-pill-title {
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:13.5px;
+  color:var(--text-primary); margin-bottom:2px; letter-spacing:-0.2px;
+}
+.action-pill-sub {
+  font-size:12px; color:var(--text-secondary); line-height:1.5;
+}
+.action-pill-tag {
+  display:inline-block; font-size:10px; font-weight:600;
+  padding:2px 8px; border-radius:20px; margin-top:5px;
+}
+.action-pill-tag.red { background:rgba(220,38,38,0.08); color:var(--red-600); }
+.action-pill-tag.amber { background:rgba(245,158,11,0.1); color:var(--amber-600); }
+.action-pill-tag.blue { background:rgba(59,130,246,0.08); color:#2563eb; }
+
+.divider-label {
+  display:flex; align-items:center; gap:10px; margin:22px 0 18px;
+}
+.divider-label::before, .divider-label::after {
+  content:''; flex:1; height:1px; background:var(--border-light);
+}
+.divider-label-text {
+  font-size:11px; font-weight:600; color:var(--text-muted);
+  letter-spacing:1px; text-transform:uppercase; white-space:nowrap;
+}
+
+.ideal-plan-card {
+  padding:20px; border-radius:16px;
+  background:linear-gradient(135deg, #f0fdf4, #dcfce7);
+  border:1px solid var(--green-100); margin-bottom:16px;
+}
+.ideal-plan-title {
+  font-family:'Outfit',sans-serif; font-weight:800; font-size:18px;
+  color:var(--text-primary); letter-spacing:-0.5px; margin-bottom:4px;
+}
+.ideal-plan-sub {
+  font-size:13px; color:var(--text-secondary); line-height:1.6; margin-bottom:16px;
+}
+.ideal-plan-points { display:flex; flex-direction:column; gap:8px; margin-bottom:18px; }
+.ideal-plan-point {
+  display:flex; align-items:center; gap:9px;
+  font-size:13px; color:var(--text-primary); font-weight:500;
+}
+.ideal-plan-point::before {
+  content:'✓'; font-size:11px; font-weight:700;
+  color:var(--green-700); background:rgba(34,197,94,0.12);
+  width:20px; height:20px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+
+.share-info-card {
+  padding:18px 20px; border-radius:14px;
+  background:var(--glass-s); border:1.5px solid var(--gbb);
+  margin-bottom:16px;
+}
+.share-info-q {
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:15px;
+  color:var(--text-primary); margin-bottom:4px; letter-spacing:-0.3px;
+}
+.share-info-sub {
+  font-size:12.5px; color:var(--text-secondary); line-height:1.5; margin-bottom:14px;
+}
+.share-info-btns { display:flex; gap:10px; }
+.share-info-btn {
+  flex:1; padding:11px; border-radius:10px; border:none;
+  font-family:'Outfit',sans-serif; font-weight:600; font-size:13px;
+  cursor:pointer; transition:all 0.15s;
+}
+.share-info-btn.yes {
+  background:var(--green-600); color:#fff;
+}
+.share-info-btn.yes:hover { background:var(--green-700); }
+.share-info-btn.skip {
+  background:rgba(0,0,0,0.05); color:var(--text-secondary);
+}
+.share-info-btn.skip:hover { background:rgba(0,0,0,0.09); }
+
+/* ═══ STEP 5 — GOALS (kept for reference) ═══ */
+.goal-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  margin-bottom:16px;
+}
+.goal-option {
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  padding:20px 14px; border-radius:14px;
+  background:rgba(255,255,255,0.6); border:2px solid var(--border-light);
+  cursor:pointer; transition:all 0.2s;
+  text-align:center;
+}
+.goal-option:hover { border-color:#86efac; background:rgba(255,255,255,0.8); }
+.goal-option.selected {
+  border-color:var(--green-500); background:var(--green-50);
+  box-shadow:0 0 0 3px rgba(34,197,94,0.1);
+}
+.goal-emoji { font-size:28px; margin-bottom:2px; }
+.goal-label {
+  font-family:'Outfit',sans-serif; font-weight:600; font-size:13px;
+  color:var(--text-primary); letter-spacing:-0.2px;
+}
+.goal-sub {
+  font-size:11px; color:var(--text-muted); line-height:1.4;
+}
+
+.skip-link {
+  display:block; text-align:center;
+  font-size:13px; color:var(--text-muted); cursor:pointer;
+  margin-top:12px; transition:color 0.2s;
+}
+.skip-link:hover { color:var(--green-600); }
+
+.goal-detail {
+  display:none; margin-top:16px;
+  padding:18px; border-radius:14px;
+  background:rgba(255,255,255,0.6); border:1px solid var(--border-light);
+  animation:stepIn 0.3s ease;
+}
+.goal-detail.show { display:block; }
+
+.gd-row {
+  display:flex; gap:12px; margin-bottom:14px;
+}
+.gd-field { flex:1; }
+.gd-label {
+  font-size:11px; color:var(--text-muted); font-weight:500; margin-bottom:6px;
+}
+.gd-input {
+  width:100%; padding:10px 14px;
+  font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500;
+  color:var(--text-primary);
+  background:rgba(255,255,255,0.8); border:1.5px solid var(--border);
+  border-radius:10px; outline:none;
+}
+.gd-input:focus { border-color:var(--green-400); }
+select.gd-input { cursor:pointer; }
+
+
+/* ═══ STEP 6 — COMMITMENT (tightened) ═══ */
+.commitment-list {
+  display:flex; flex-direction:column; gap:12px;
+  margin-bottom:24px;
+}
+.commit-item {
+  display:flex; align-items:flex-start; gap:14px;
+  padding:14px 16px; border-radius:12px;
+  background:rgba(255,255,255,0.5); border:1px solid var(--border-light);
+  opacity:0; transform:translateY(8px);
+  animation:commitIn 0.4s ease forwards;
+}
+.commit-item:nth-child(1) { animation-delay:0.1s; }
+.commit-item:nth-child(2) { animation-delay:0.3s; }
+.commit-item:nth-child(3) { animation-delay:0.5s; }
+.commit-item:nth-child(4) { animation-delay:0.7s; }
+
+@keyframes commitIn {
+  to { opacity:1; transform:translateY(0); }
+}
+
+.commit-icon {
+  width:32px; height:32px; border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; font-size:15px;
+}
+.commit-icon.c1 { background:rgba(220,252,231,0.5); }
+.commit-icon.c2 { background:rgba(254,243,199,0.5); }
+.commit-icon.c3 { background:rgba(219,234,254,0.5); }
+.commit-icon.c4 { background:rgba(254,226,226,0.3); }
+
+.commit-text {
+  font-size:13.5px; color:var(--text-secondary); line-height:1.55;
+}
+.commit-text strong { color:var(--text-primary); font-weight:600; }
+
+.alignment-note {
+  padding:14px 16px; border-radius:12px;
+  background:var(--green-50); border:1px solid var(--green-100);
+  margin-bottom:24px;
+  font-size:13.5px; color:var(--green-800); line-height:1.6; font-weight:500;
+}
+
+
+/* ═══ STEP 7 — DASHBOARD PREVIEW ═══ */
+.ready-title {
+  font-family:'Outfit',sans-serif; font-weight:800; font-size:24px;
+  color:var(--text-primary); letter-spacing:-0.8px;
+  margin-bottom:6px;
+}
+.ready-sub {
+  font-size:14px; color:var(--text-tertiary); line-height:1.5;
+  margin-bottom:20px;
+}
+
+.dash-mockup {
+  width:100%; border-radius:14px; overflow:hidden;
+  background:rgba(255,255,255,0.75);
+  backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(0,0,0,0.06);
+  box-shadow:0 4px 20px rgba(0,0,0,0.06), 0 16px 48px rgba(0,0,0,0.04);
+  padding:20px;
+  text-align:left;
+  margin-bottom:20px;
+  position:relative;
+}
+
+.dm-topbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding-bottom:14px; border-bottom:1px solid rgba(0,0,0,0.05);
+  margin-bottom:14px;
+}
+.dm-greeting {
+  font-family:'Outfit',sans-serif; font-weight:700; font-size:16px;
+  color:var(--text-primary); letter-spacing:-0.3px;
+}
+.dm-date { font-size:11px; color:var(--text-muted); }
+
+.dm-hero {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 16px; border-radius:12px;
+  background:rgba(240,253,244,0.4); border:1px solid rgba(34,197,94,0.1);
+  margin-bottom:12px;
+}
+.dm-val {
+  font-family:'Outfit',sans-serif; font-weight:800; font-size:22px;
+  color:var(--text-primary); letter-spacing:-0.8px;
+}
+.dm-change { font-size:12px; color:var(--green-600); font-weight:500; }
+.dm-health {
+  display:flex; align-items:center; gap:8px;
+  font-size:12px; color:var(--green-700); font-weight:500;
+}
+.dm-health-dot {
+  width:8px; height:8px; border-radius:50%; background:var(--green-500);
+}
+
+.dm-action {
+  padding:12px 14px; border-radius:10px;
+  background:rgba(254,243,199,0.3); border:1px solid rgba(245,158,11,0.15);
+  margin-bottom:12px;
+}
+.dm-action-tag {
+  font-family:'Outfit',sans-serif; font-size:9px; font-weight:700;
+  letter-spacing:1.5px; text-transform:uppercase;
+  color:var(--amber-600); margin-bottom:4px;
+}
+.dm-action-title {
+  font-size:13px; font-weight:600; color:var(--text-primary);
+}
+.dm-action-desc {
+  font-size:11.5px; color:var(--text-tertiary); margin-top:2px;
+}
+
+/* ₹/₹1 score in dashboard preview */
+.dm-rs-strip {
+  display:flex; align-items:center; gap:8px;
+  padding:10px 14px; border-radius:10px;
+  background:rgba(255,255,255,0.5); border:1px solid var(--border-light);
+  margin-bottom:12px;
+  font-size:12px; color:var(--text-tertiary);
+}
+
+.dm-rs-score {
+  font-family:'Outfit',sans-serif; font-weight:800;
+  letter-spacing:-0.3px;
+}
+.dm-rs-score.g { color:var(--green-600); }
+.dm-rs-score.r { color:var(--red-600); }
+
+.dm-goals {
+  display:flex; gap:8px;
+}
+.dm-goal {
+  flex:1; padding:10px 12px; border-radius:10px;
+  background:rgba(255,255,255,0.5); border:1px solid var(--border-light);
+}
+.dm-goal-top {
+  display:flex; align-items:center; gap:6px; margin-bottom:6px;
+}
+.dm-goal-emoji { font-size:14px; }
+.dm-goal-name { font-size:11px; font-weight:600; color:var(--text-primary); }
+.dm-goal-bar {
+  width:100%; height:4px; border-radius:4px;
+  background:var(--border-light);
+}
+.dm-goal-fill {
+  height:100%; border-radius:4px; background:var(--green-500);
+}
+
+.dm-ai-bubble {
+  position:absolute; bottom:16px; right:16px;
+  width:44px; height:44px; border-radius:50%;
+  background:linear-gradient(135deg, var(--green-500), var(--green-700));
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 2px 8px rgba(21,128,61,0.3), 0 8px 24px rgba(21,128,61,0.2);
+  font-size:18px;
+  animation:bubblePulse 2s infinite;
+}
+@keyframes bubblePulse {
+  0%,100% { box-shadow:0 2px 8px rgba(21,128,61,0.3), 0 8px 24px rgba(21,128,61,0.2); }
+  50% { box-shadow:0 2px 12px rgba(21,128,61,0.4), 0 8px 32px rgba(21,128,61,0.3), 0 0 0 6px rgba(34,197,94,0.1); }
+}
+.dm-ai-badge {
+  position:absolute; top:-2px; right:-2px;
+  width:16px; height:16px; border-radius:50%;
+  background:var(--amber-500); color:#fff;
+  font-size:9px; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+  border:2px solid #fff;
+}
+
+
+/* ═══ MOBILE ═══ */
+@media (max-width:500px) {
+  .onboarding { max-width:100%; }
+  .welcome-title { font-size:28px; }
+  .goal-grid { grid-template-columns:1fr 1fr; gap:8px; }
+  .portfolio-sum { grid-template-columns:1fr; }
+  .gd-row { flex-direction:column; }
+  .rs-compare { grid-template-columns:1fr 1fr; }
+  .dm-goals { flex-direction:column; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="bg-blob bg-blob-1"></div>
+<div class="bg-blob bg-blob-2"></div>
+<div class="bg-blob bg-blob-3"></div>
+
+<div class="app">
+<div class="onboarding">
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- STEP 1 — WELCOME                                              -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="step active" id="step1">
+  <a href="/" class="logo" style="text-decoration:none">
+    <svg viewBox="0 0 44 44" width="24" height="24" fill="none">
+      <path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="36" cy="6" r="3.5" fill="#22c55e"/>
+    </svg>
+    <span class="logo-name">Kompound</span>
+  </a>
+
+  <div class="welcome-badge"><span class="dot"></span> You're in · Early Access</div>
+
+  <div class="welcome-title">Let's find what your<br><span>portfolio is hiding.</span></div>
+  <div class="welcome-sub">In under 2 minutes, Kompound will scan your entire mutual fund portfolio and find problems no other app shows you — using the ₹/₹1 framework that measures what your funds are really worth.</div>
+
+  <div class="what-we-do">
+    <div class="wwd-item">
+      <div class="wwd-icon watch">👁️</div>
+      <div class="wwd-text"><strong>Watch</strong> every fund against its benchmark. Flag underperformance before it costs you.</div>
+    </div>
+    <div class="wwd-item">
+      <div class="wwd-icon read">📊</div>
+      <div class="wwd-text"><strong>Read</strong> market cycles and valuations. Know when you're buying at the top — before you buy.</div>
+    </div>
+    <div class="wwd-item">
+      <div class="wwd-icon act">🛡️</div>
+      <div class="wwd-text"><strong>Act</strong> on real intelligence. Block panic sells. Optimize withdrawals. Protect you from yourself.</div>
+    </div>
+  </div>
+
+  <div class="email-capture" style="max-width:400px;margin:0 auto 16px">
+    <input type="email" id="obEmail" placeholder="Your email" style="width:100%;padding:14px 18px;border:2px solid var(--gbb);border-radius:14px;font-size:15px;font-family:inherit;outline:none;background:var(--glass-s);color:var(--tp);transition:all 0.2s;margin-bottom:10px" onfocus="this.style.borderColor='rgba(34,197,94,0.3)';this.style.boxShadow='0 0 0 4px rgba(34,197,94,0.08)'" onblur="this.style.borderColor='';this.style.boxShadow=''">
+  </div>
+  <button class="btn-primary" onclick="goToStep(2)">
+    Let's set up your portfolio
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+  <div class="trust-line">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    Takes under 2 minutes · No spam · Your data stays encrypted
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- STEP 2 — PAN INPUT                                            -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="step" id="step2">
+  <a href="/" class="logo" style="text-decoration:none">
+    <svg viewBox="0 0 44 44" width="24" height="24" fill="none"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg>
+    <span class="logo-name">Kompound</span>
+  </a>
+  <div class="progress"><div class="progress-dot done"></div><div class="progress-dot current"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div></div>
+
+  <div class="step-title">Let us read your portfolio.</div>
+  <div class="step-sub">To give you real advice, we need to see your real investments. We pull your mutual fund holdings securely via MFCentral — <strong>read-only access, never transactions.</strong></div>
+
+  <div class="ob-card">
+    <div class="pan-label">Your PAN</div>
+    <input type="text" class="pan-input" id="panInput" placeholder="e.g. ABCDE1234F" maxlength="10" oninput="checkPAN()">
+
+    <div class="security-badges">
+      <div class="sec-badge">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        256-bit encrypted
+      </div>
+      <div class="sec-badge">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        Read-only access
+      </div>
+      <div class="sec-badge">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        PAN never stored
+      </div>
+      <div class="sec-badge">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        SEBI compliant
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-primary" id="panBtn" onclick="goToStep(3)" style="opacity:0.5; pointer-events:none;">
+      Fetch my holdings
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <button class="btn-secondary" onclick="goToStep(1)">← Back</button>
+  </div>
+  <div class="trust-line">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    We use MFCentral APIs · Same system your AMC uses · Bank-grade security
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- STEP 3 — SCANNING + FUND DISCOVERY                            -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="step" id="step3">
+  <a href="/" class="logo" style="text-decoration:none">
+    <svg viewBox="0 0 44 44" width="24" height="24" fill="none"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg>
+    <span class="logo-name">Kompound</span>
+  </a>
+  <div class="progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot current"></div><div class="progress-dot"></div><div class="progress-dot"></div></div>
+
+  <div class="scan-container">
+    <div class="scan-ring-wrap" id="scanRing">
+      <div class="scan-ring"></div>
+      <div class="scan-icon">🔍</div>
+    </div>
+    <div class="scan-status" id="scanStatus">Connecting to MFCentral...</div>
+    <div class="scan-detail" id="scanDetail">Fetching your mutual fund holdings securely</div>
+  </div>
+
+  <div class="ob-card" id="fundsCard" style="opacity:0; transition:opacity 0.4s;">
+    <div id="fundsList"></div>
+    <div class="scan-flag" id="scanFlag">⚠️ <strong>7 funds flagged</strong> — Kompound found something your other apps missed</div>
+  </div>
+
+  <div class="btn-row" style="justify-content:center;">
+    <button class="btn-primary" id="scanNextBtn" onclick="goToStep(4)" style="display:none;">
+      Show me what Kompound found
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- STEP 4 — FIRST INSIGHT (The Magic Moment)                     -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="step" id="step4">
+  <a href="/" class="logo" style="text-decoration:none">
+    <svg viewBox="0 0 44 44" width="24" height="24" fill="none"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg>
+    <span class="logo-name">Kompound</span>
+  </a>
+  <div class="progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot current"></div><div class="progress-dot"></div></div>
+
+  <div class="ob-card">
+    <div class="insight-header">
+      <div class="insight-avatar">
+        <svg viewBox="0 0 44 44" width="18" height="18" fill="none"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg>
+      </div>
+      <div>
+        <div class="insight-from">Kompound's First Scan</div>
+        <div class="insight-time">Just now · Analyzed 9 funds</div>
+      </div>
+    </div>
+
+    <!-- Health status -->
+    <div class="health-strip">
+      <div class="health-dot amber"></div>
+      <div class="health-text"><span class="warn">2 of 9 funds on track.</span> 7 are costing you money.</div>
+    </div>
+
+    <!-- Fund-by-fund carousel -->
+    <div class="fund-carousel-wrap">
+      <div class="fund-carousel" id="fundCarousel">
+
+        <!-- Slide 1: Kotak Flexi Cap -->
+        <div class="fund-slide">
+          <div class="slide-counter">1 of 7 flagged funds</div>
+          <div class="si-tag">⚠️ What your other apps never told you</div>
+          <div class="si-title">Kotak Flexi Cap is costing you ₹39,800.</div>
+          <div class="si-body">
+            Had you invested in <strong>NIFTY 500 TRI</strong> instead, you'd have ₹39.8K more today. The fund has consistently trailed its benchmark.
+          </div>
+          <div class="rs-compare">
+            <div class="rs-box bad">
+              <div class="rs-box-label">Current fund</div>
+              <div class="rs-box-fund">Kotak Flexi Cap</div>
+              <div class="rs-box-score">₹7.96L</div>
+              <div class="rs-box-verdict">Underperforming. Switch.</div>
+            </div>
+            <div class="rs-box good">
+              <div class="rs-box-label">Index would give</div>
+              <div class="rs-box-fund">NIFTY 500 TRI</div>
+              <div class="rs-box-score">₹8.36L</div>
+              <div class="rs-box-verdict">+₹39.8K more. Buy index.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 2: Quant Large & Mid Cap -->
+        <div class="fund-slide">
+          <div class="slide-counter">2 of 7 flagged funds</div>
+          <div class="si-tag">⚠️ What your other apps never told you</div>
+          <div class="si-title">Quant Large & Mid Cap is costing you ₹71,500.</div>
+          <div class="si-body">
+            Had you invested in <strong>NIFTY Large Midcap 250 TRI</strong> instead, you'd have ₹71.5K more today. The index consistently outpaced this fund.
+          </div>
+          <div class="rs-compare">
+            <div class="rs-box bad">
+              <div class="rs-box-label">Current fund</div>
+              <div class="rs-box-fund">Quant Large & Mid Cap</div>
+              <div class="rs-box-score">₹8.28L</div>
+              <div class="rs-box-verdict">Underperforming. Switch.</div>
+            </div>
+            <div class="rs-box good">
+              <div class="rs-box-label">Index would give</div>
+              <div class="rs-box-fund">LargeMidcap 250 TRI</div>
+              <div class="rs-box-score">₹9.00L</div>
+              <div class="rs-box-verdict">+₹71.5K more. Buy index.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 3: Invesco India Multicap -->
+        <div class="fund-slide">
+          <div class="slide-counter">3 of 7 flagged funds</div>
+          <div class="si-tag">⚠️ What your other apps never told you</div>
+          <div class="si-title">Invesco India Multicap is costing you ₹1.44L.</div>
+          <div class="si-body">
+            Had you invested in <strong>NIFTY500 Multicap TRI</strong> instead, you'd have ₹1.44L more today. A simple index fund beat this active fund by a wide margin.
+          </div>
+          <div class="rs-compare">
+            <div class="rs-box bad">
+              <div class="rs-box-label">Current fund</div>
+              <div class="rs-box-fund">Invesco India Multicap</div>
+              <div class="rs-box-score">₹6.46L</div>
+              <div class="rs-box-verdict">Underperforming. Switch.</div>
+            </div>
+            <div class="rs-box good">
+              <div class="rs-box-label">Index would give</div>
+              <div class="rs-box-fund">Nifty500 Multicap TRI</div>
+              <div class="rs-box-score">₹7.90L</div>
+              <div class="rs-box-verdict">+₹1.44L more. Buy index.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 4: Axis Large Cap -->
+        <div class="fund-slide">
+          <div class="slide-counter">4 of 7 flagged funds</div>
+          <div class="si-tag">⚠️ What your other apps never told you</div>
+          <div class="si-title">Axis Large Cap is costing you ₹1.07L.</div>
+          <div class="si-body">
+            Had you invested in <strong>BSE 100 TRI</strong> instead, you'd have ₹1.07L more today. This regular plan fund has badly lagged its benchmark.
+          </div>
+          <div class="rs-compare">
+            <div class="rs-box bad">
+              <div class="rs-box-label">Current fund</div>
+              <div class="rs-box-fund">Axis Large Cap</div>
+              <div class="rs-box-score">₹4.46L</div>
+              <div class="rs-box-verdict">Underperforming. Switch.</div>
+            </div>
+            <div class="rs-box good">
+              <div class="rs-box-label">Index would give</div>
+              <div class="rs-box-fund">BSE 100 TRI</div>
+              <div class="rs-box-score">₹5.53L</div>
+              <div class="rs-box-verdict">+₹1.07L more. Buy index.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 5: Axis ELSS -->
+        <div class="fund-slide">
+          <div class="slide-counter">5 of 7 flagged funds</div>
+          <div class="si-tag">⚠️ What your other apps never told you</div>
+          <div class="si-title">Axis ELSS Tax Saver is costing you ₹1.65L.</div>
+          <div class="si-body">
+            Had you invested in <strong>NIFTY 500 TRI</strong> instead, you'd have ₹1.65L more — the biggest gap in your portfolio. Even within ELSS, better alternatives exist.
+          </div>
+          <div class="rs-compare">
+            <div class="rs-box bad">
+              <div class="rs-box-label">Current fund</div>
+              <div class="rs-box-fund">Axis ELSS Tax Saver</div>
+              <div class="rs-box-score">₹4.44L</div>
+              <div class="rs-box-verdict">Underperforming. Switch.</div>
+            </div>
+            <div class="rs-box good">
+              <div class="rs-box-label">Index would give</div>
+              <div class="rs-box-fund">NIFTY 500 TRI</div>
+              <div class="rs-box-score">₹6.09L</div>
+              <div class="rs-box-verdict">+₹1.65L more. Buy index.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 6: Axis Midcap -->
+        <div class="fund-slide">
+          <div class="slide-counter">6 of 7 flagged funds</div>
+          <div class="si-tag">⚠️ What your other apps never told you</div>
+          <div class="si-title">Axis Midcap is costing you ₹76,900.</div>
+          <div class="si-body">
+            Had you invested in <strong>BSE 150 MidCap TRI</strong> instead, you'd have ₹76.9K more today. The midcap index has consistently outrun this fund.
+          </div>
+          <div class="rs-compare">
+            <div class="rs-box bad">
+              <div class="rs-box-label">Current fund</div>
+              <div class="rs-box-fund">Axis Midcap</div>
+              <div class="rs-box-score">₹4.49L</div>
+              <div class="rs-box-verdict">Underperforming. Switch.</div>
+            </div>
+            <div class="rs-box good">
+              <div class="rs-box-label">Index would give</div>
+              <div class="rs-box-fund">BSE 150 MidCap TRI</div>
+              <div class="rs-box-score">₹5.26L</div>
+              <div class="rs-box-verdict">+₹76.9K more. Buy index.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 7: Motilal Oswal Midcap -->
+        <div class="fund-slide">
+          <div class="slide-counter">7 of 7 flagged funds</div>
+          <div class="si-tag">⚠️ What your other apps never told you</div>
+          <div class="si-title">Motilal Oswal Midcap is costing you ₹9,100.</div>
+          <div class="si-body">
+            Even in a short holding period, <strong>NIFTY Midcap 150 TRI</strong> has already pulled ahead. Early underperformance tends to compound — act before it widens.
+          </div>
+          <div class="rs-compare">
+            <div class="rs-box bad">
+              <div class="rs-box-label">Current fund</div>
+              <div class="rs-box-fund">Motilal Oswal Midcap</div>
+              <div class="rs-box-score">₹3.02L</div>
+              <div class="rs-box-verdict">Underperforming. Watch.</div>
+            </div>
+            <div class="rs-box good">
+              <div class="rs-box-label">Index would give</div>
+              <div class="rs-box-fund">Midcap 150 TRI</div>
+              <div class="rs-box-score">₹3.11L</div>
+              <div class="rs-box-verdict">+₹9.1K more. Buy index.</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end carousel -->
+
+      <!-- Navigation -->
+      <div class="carousel-nav">
+        <button class="carousel-arrow" id="carPrev" onclick="carouselNav(-1)">&#8592;</button>
+        <div class="carousel-dots" id="carDots"></div>
+        <button class="carousel-arrow" id="carNext" onclick="carouselNav(1)">&#8594;</button>
+      </div>
+    </div><!-- end carousel wrap -->
+
+    <!-- Portfolio summary -->
+    <div class="portfolio-sum">
+      <div class="ps-item">
+        <div class="ps-label">Your portfolio</div>
+        <div class="ps-val">₹48.2L</div>
+      </div>
+      <div class="ps-item">
+        <div class="ps-label">Total returns</div>
+        <div class="ps-val green">+₹25.7L (114.2%)</div>
+      </div>
+    </div>
+
+    <!-- The reframe -->
+    <div class="insight-note">
+      <strong>Here's the thing:</strong> Your portfolio did well. But Axis Midcap cost you ₹62K in missed returns. That's the kind of thing an advisor catches in the first quarter. Groww and Coin never showed you this. <strong>That's why Kompound exists.</strong>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-primary" onclick="goToStep(5)">
+      Show me what to do
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- STEP 5 — ACTION PLAN                                          -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="step" id="step5">
+  <a href="/" class="logo" style="text-decoration:none">
+    <svg viewBox="0 0 44 44" width="24" height="24" fill="none"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg>
+    <span class="logo-name">Kompound</span>
+  </a>
+  <div class="progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot current"></div></div>
+
+  <div class="step-title">Your action plan.</div>
+  <div class="ap-intro">Here are your 7 underperforming funds and what to switch them to. Tap each one — but the answer isn't always as simple as "just switch."</div>
+
+  <!-- Fund 1: Kotak Flexi Cap -->
+  <div class="ap-card" id="apc0">
+    <div class="ap-card-header" onclick="apToggle(0)">
+      <div class="ap-fund-meta">
+        <div class="ap-fund-name">Kotak Flexi Cap</div>
+        <div class="ap-fund-badge">−₹39.8K vs benchmark</div>
+      </div>
+      <div class="ap-switch-arrow">›</div>
+    </div>
+    <div class="ap-question">
+      <div class="ap-q-row">
+        <div class="ap-q-text">Switch to <strong>Parag Parikh Flexi Cap</strong>?</div>
+        <div class="ap-btn-row">
+          <button class="ap-btn yes" onclick="apYes(0)">? Yes, switch</button>
+          <button class="ap-btn no" onclick="apNo(0)">Keep it</button>
+        </div>
+      </div>
+      <div class="ap-tax-reveal" id="apt0">
+        <div class="ap-tax-header"><div class="ap-tax-emoji">⚠️</div><div class="ap-tax-title">Not quite — check the tax first.</div></div>
+        <div class="ap-tax-body">
+          Switching triggers LTCG tax on your ₹5.46L gain. At 15%, that's <strong>₹82K out of pocket today.</strong>
+          <div class="ap-tax-grid">
+            <div class="ap-tax-stat"><div class="ap-tax-stat-label">Tax on switch</div><div class="ap-tax-stat-val">₹82,000</div></div>
+            <div class="ap-tax-stat"><div class="ap-tax-stat-label">Drag on portfolio (5 yrs)</div><div class="ap-tax-stat-val">~1.4%</div></div>
+          </div>
+          <div class="ap-tax-verdict">✓ Still worth it — PPFAS's alpha advantage outpaces the tax drag within ~2 years.</div>
+        </div>
+      </div>
+      <div class="ap-keep-note" id="apk0">Makes sense to hold for now. Kompound will flag if underperformance deepens.</div>
+    </div>
+  </div>
+
+  <!-- Fund 2: Quant Large & Mid Cap -->
+  <div class="ap-card" id="apc1">
+    <div class="ap-card-header" onclick="apToggle(1)">
+      <div class="ap-fund-meta">
+        <div class="ap-fund-name">Quant Large & Mid Cap</div>
+        <div class="ap-fund-badge">−₹71.5K vs benchmark</div>
+      </div>
+      <div class="ap-switch-arrow">›</div>
+    </div>
+    <div class="ap-question">
+      <div class="ap-q-row">
+        <div class="ap-q-text">Switch to <strong>Navi Nifty LargeMidcap 250 Index</strong>?</div>
+        <div class="ap-btn-row">
+          <button class="ap-btn yes" onclick="apYes(1)">? Yes, switch</button>
+          <button class="ap-btn no" onclick="apNo(1)">Keep it</button>
+        </div>
+      </div>
+      <div class="ap-tax-reveal" id="apt1">
+        <div class="ap-tax-header"><div class="ap-tax-emoji">⚠️</div><div class="ap-tax-title">Not quite — check the tax first.</div></div>
+        <div class="ap-tax-body">
+          Switching triggers LTCG on your ₹5.78L gain. At 15%, that's <strong>₹87K out of pocket today.</strong>
+          <div class="ap-tax-grid">
+            <div class="ap-tax-stat"><div class="ap-tax-stat-label">Tax on switch</div><div class="ap-tax-stat-val">₹87,000</div></div>
+            <div class="ap-tax-stat"><div class="ap-tax-stat-label">Drag on portfolio (5 yrs)</div><div class="ap-tax-stat-val">~1.5%</div></div>
+          </div>
+          <div class="ap-tax-verdict">✓ The index TER advantage recovers this tax cost in about 3 years.</div>
+        </div>
+      </div>
+      <div class="ap-keep-note" id="apk1">Noted. We'll keep watching this one every quarter.</div>
+    </div>
+  </div>
+
+  <!-- Fund 3: Invesco India Multicap -->
+  <div class="ap-card" id="apc2">
+    <div class="ap-card-header" onclick="apToggle(2)">
+      <div class="ap-fund-meta">
+        <div class="ap-fund-name">Invesco India Multicap</div>
+        <div class="ap-fund-badge">−₹1.44L vs benchmark</div>
+      </div>
+      <div class="ap-switch-arrow">›</div>
+    </div>
+    <div class="ap-question">
+      <div class="ap-q-row">
+        <div class="ap-q-text">Switch to <strong>Motilal Oswal Nifty 500 Multicap Index</strong>?</div>
+        <div class="ap-btn-row">
+          <button class="ap-btn yes" onclick="apYes(2)">? Yes, switch</button>
+          <button class="ap-btn no" onclick="apNo(2)">Keep it</button>
+        </div>
+      </div>
+      <div class="ap-tax-reveal" id="apt2">
+        <div class="ap-tax-header"><div class="ap-tax-emoji">⚠️</div><div class="ap-tax-title">Not quite — check the tax first.</div></div>
+        <div class="ap-tax-body">
+          Switching triggers LTCG on your ₹3.96L gain. At 15%, that's <strong>₹59K out of pocket today.</strong>
+          <div class="ap-tax-grid">
+            <div class="ap-tax-stat"><div class="ap-tax-stat-label">Tax on switch</div><div class="ap-tax-stat-val">₹59,000</div></div>
+            <div class="ap-tax-stat"><div class="ap-tax-stat-label">Drag on portfolio (5 yrs)</div><div class="ap-tax-stat-val">~1.0%</div></div>
+          </div>
+          <div class="ap-tax-verdict">✓ Strong switch — ₹1.44L gap makes this the clearest case in your portfolio.</div>
+        </div>
+      </div>
+      <div class="ap-keep-note" id="apk2">Understood. We'll alert you if the gap widens further.</div>
+    </div>
+  </div>
+
+  <!-- Fund 4: Axis Large Cap -->
+  <div class="ap-card" id="apc3">
+    <div class="ap-card-header" onclick="apToggle(3)">
+      <div class="ap-fund-meta">
+        <div class="ap-fund-name">Axis Large Cap</div>
+        <div class="ap-fund-badge">−₹1.07L vs benchmark</div>
+      </div>
+      <div class="ap-switch-arrow">›</div>
+    </div>
+    <div class="ap-question">
+      <div class="ap-q-row">
+        <div class="ap-q-text">Switch to <strong>UTI Nifty 100 Index Fund</strong>?</div>
+        <div class="ap-btn-row">
+          <button class="ap-btn yes" onclick="apYes(3)">? Yes, switch</button>
+          <button class="ap-btn no" onclick="apNo(3)">Keep it</button>
+        </div>
+      </div>
+      <div class="ap-tax-reveal" id="apt3">
+        <div class="ap-tax-header"><div class="ap-tax-emoji">⚠️</div><div class="ap-tax-title">Not quite — check the tax first.</div></div>
+        <div class="ap-tax-body">
+          Switching triggers LTCG on your ₹1.96L gain. At 15%, that's <strong>₹29K out of pocket today.</strong>
+          <div class="ap-tax-grid">
+            <div class="ap-tax-stat"><div class="ap-tax-stat-label">Tax on switch</div><div class="ap-tax-stat-val">₹29,000</div></div>
+            <div class="ap-tax-stat"><div class="ap-tax-stat-label">Drag on portfolio (5 yrs)</div><div class="ap-tax-stat-val">~0.5%</div></div>
+          </div>
+          <div class="ap-tax-verdict">✓ Low tax cost, high upside — switching here is a no-brainer.</div>
+        </div>
+      </div>
+      <div class="ap-keep-note" id="apk3">Alright. We'll flag if the underperformance continues next quarter.</div>
+    </div>
+  </div>
+
+  <!-- Fund 5: Axis ELSS Tax Saver -->
+  <div class="ap-card" id="apc4">
+    <div class="ap-card-header" onclick="apToggle(4)">
+      <div class="ap-fund-meta">
+        <div class="ap-fund-name">Axis ELSS Tax Saver</div>
+        <div class="ap-fund-badge">−₹1.65L vs benchmark</div>
+      </div>
+      <div class="ap-switch-arrow">›</div>
+    </div>
+    <div class="ap-question">
+      <div class="ap-q-row">
+        <div class="ap-q-text">Switch to <strong>Mirae Asset ELSS Tax Saver Fund</strong>?</div>
+        <div class="ap-btn-row">
+          <button class="ap-btn yes" onclick="apYes(4)">? Yes, switch</button>
+          <button class="ap-btn no" onclick="apNo(4)">Keep it</button>
+        </div>
+      </div>
+      <div class="ap-tax-reveal" id="apt4">
+        <div class="ap-tax-header"><div class="ap-tax-emoji">⚠️</div><div class="ap-tax-title">Not quite — check the tax first.</div></div>
+        <div class="ap-tax-body">
+          Switching triggers LTCG on your ₹1.94L gain. At 15%, that's <strong>₹29K out of pocket today.</strong> Also note ELSS has a 3-year lock-in on new units.
+          <div class="ap-tax-grid">
+            <div class="ap-tax-stat"><div class="ap-tax-stat-label">Tax on switch</div><div class="ap-tax-stat-val">₹29,000</div></div>
+            <div class="ap-tax-stat"><div class="ap-tax-stat-label">Drag on portfolio (5 yrs)</div><div class="ap-tax-stat-val">~0.5%</div></div>
+          </div>
+          <div class="ap-tax-verdict">✓ Biggest underperformer in your portfolio — ₹1.65L gap justifies the switch despite lock-in.</div>
+        </div>
+      </div>
+      <div class="ap-keep-note" id="apk4">Fair. Keep in mind this is your biggest drag — review it again in 90 days.</div>
+    </div>
+  </div>
+
+  <!-- Fund 6: Axis Midcap -->
+  <div class="ap-card" id="apc5">
+    <div class="ap-card-header" onclick="apToggle(5)">
+      <div class="ap-fund-meta">
+        <div class="ap-fund-name">Axis Midcap</div>
+        <div class="ap-fund-badge">−₹76.9K vs benchmark</div>
+      </div>
+      <div class="ap-switch-arrow">›</div>
+    </div>
+    <div class="ap-question">
+      <div class="ap-q-row">
+        <div class="ap-q-text">Switch to <strong>Motilal Oswal Midcap 150 Index</strong>?</div>
+        <div class="ap-btn-row">
+          <button class="ap-btn yes" onclick="apYes(5)">? Yes, switch</button>
+          <button class="ap-btn no" onclick="apNo(5)">Keep it</button>
+        </div>
+      </div>
+      <div class="ap-tax-reveal" id="apt5">
+        <div class="ap-tax-header"><div class="ap-tax-emoji">⚠️</div><div class="ap-tax-title">Not quite — check the tax first.</div></div>
+        <div class="ap-tax-body">
+          Switching triggers LTCG on your ₹1.99L gain. At 15%, that's <strong>₹30K out of pocket today.</strong>
+          <div class="ap-tax-grid">
+            <div class="ap-tax-stat"><div class="ap-tax-stat-label">Tax on switch</div><div class="ap-tax-stat-val">₹30,000</div></div>
+            <div class="ap-tax-stat"><div class="ap-tax-stat-label">Drag on portfolio (5 yrs)</div><div class="ap-tax-stat-val">~0.5%</div></div>
+          </div>
+          <div class="ap-tax-verdict">✓ Small tax cost relative to the gain foregone — switching makes sense here.</div>
+        </div>
+      </div>
+      <div class="ap-keep-note" id="apk5">Got it. We'll monitor this against the Midcap 150 index every quarter.</div>
+    </div>
+  </div>
+
+  <!-- Fund 7: Motilal Oswal Midcap -->
+  <div class="ap-card" id="apc6">
+    <div class="ap-card-header" onclick="apToggle(6)">
+      <div class="ap-fund-meta">
+        <div class="ap-fund-name">Motilal Oswal Midcap</div>
+        <div class="ap-fund-badge">−₹9.1K vs benchmark</div>
+      </div>
+      <div class="ap-switch-arrow">›</div>
+    </div>
+    <div class="ap-question">
+      <div class="ap-q-row">
+        <div class="ap-q-text">Switch to <strong>Motilal Oswal Midcap 150 Index</strong>?</div>
+        <div class="ap-btn-row">
+          <button class="ap-btn yes" onclick="apYes(6)">? Yes, switch</button>
+          <button class="ap-btn no" onclick="apNo(6)">Keep it</button>
+        </div>
+      </div>
+      <div class="ap-tax-reveal" id="apt6">
+        <div class="ap-tax-header"><div class="ap-tax-emoji">⚠️</div><div class="ap-tax-title">Not quite — check the tax first.</div></div>
+        <div class="ap-tax-body">
+          Switching triggers LTCG on your ₹52K gain. At 15%, that's <strong>₹8K out of pocket today.</strong> This fund is early — underperformance may correct.
+          <div class="ap-tax-grid">
+            <div class="ap-tax-stat"><div class="ap-tax-stat-label">Tax on switch</div><div class="ap-tax-stat-val">₹8,000</div></div>
+            <div class="ap-tax-stat"><div class="ap-tax-stat-label">Drag on portfolio (5 yrs)</div><div class="ap-tax-stat-val">~0.1%</div></div>
+          </div>
+          <div class="ap-tax-verdict">⏳ Watch for now — hold 1 more quarter before deciding to switch.</div>
+        </div>
+      </div>
+      <div class="ap-keep-note" id="apk6">Good call — this one is still early. We'll reassess in 90 days.</div>
+    </div>
+  </div>
+
+  <!-- CTA strip -->
+  <div class="ap-cta-strip">
+    <div class="ap-cta-title">Ready to act on this?</div>
+    <div class="ap-cta-sub">Kompound will track every switch, calculate exact tax impact, and tell you the right time to move — quarter by quarter.</div>
+    <button class="btn-primary" onclick="goToStep(6)" style="width:100%; justify-content:center;">
+      See my action plan
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- STEP 6 — ACTION SUMMARY + IDEAL PLAN                          -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="step" id="step6">
+  <a href="/" class="logo" style="text-decoration:none">
+    <svg viewBox="0 0 44 44" width="24" height="24" fill="none"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg>
+    <span class="logo-name">Kompound</span>
+  </a>
+  <div class="progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot current"></div></div>
+
+  <div class="step-title">Here's what needs to happen.</div>
+  <div class="step-sub" style="margin-bottom:22px;">Based on your scan, Kompound found 3 types of action needed across your portfolio.</div>
+
+  <!-- Action 1: Stop SIPs -->
+  <div class="action-section">
+    <div class="action-pill-list">
+      <div class="action-pill">
+        <div class="action-pill-icon">🛑</div>
+        <div class="action-pill-body">
+          <div class="action-pill-title">Stop SIPs in underperforming funds</div>
+          <div class="action-pill-sub">Continuing SIPs in Axis ELSS, Axis Midcap, and Invesco Multicap adds to a losing position every month.</div>
+          <span class="action-pill-tag red">3 SIPs to stop</span>
+        </div>
+      </div>
+
+      <!-- Action 2: Stop Regular Plans -->
+      <div class="action-pill">
+        <div class="action-pill-icon">⚠️</div>
+        <div class="action-pill-body">
+          <div class="action-pill-title">Switch off Regular plans</div>
+          <div class="action-pill-sub">Axis Large Cap, Axis ELSS and Parag Parikh Flexi Cap are on Regular plans. You're paying a 1–1.6% commission trail that goes to your distributor, not you.</div>
+          <span class="action-pill-tag amber">3 Regular → Direct switches</span>
+        </div>
+      </div>
+
+      <!-- Action 3: Low accumulated gain -->
+      <div class="action-pill">
+        <div class="action-pill-icon">💡</div>
+        <div class="action-pill-body">
+          <div class="action-pill-title">Low gain — easier to switch now</div>
+          <div class="action-pill-sub">Motilal Oswal Midcap has only ₹52K in gains. The LTCG tax is just ₹8K — the lowest cost switch window before gains compound further.</div>
+          <span class="action-pill-tag blue">1 fund · Act before gains grow</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider-label"><span class="divider-label-text">Next step</span></div>
+
+  <!-- Ideal plan section -->
+  <div class="ideal-plan-card">
+    <div class="ideal-plan-title">Let's figure out your ideal investment plan.</div>
+    <div class="ideal-plan-sub">Not just what to switch — but a plan that actually works for your life, income, and goals.</div>
+    <div class="ideal-plan-points">
+      <div class="ideal-plan-point">Works for your cash flow and risk appetite</div>
+      <div class="ideal-plan-point">Built around your actual goals</div>
+      <div class="ideal-plan-point">Tax-efficient from day one</div>
+    </div>
+  </div>
+
+  <!-- Share info prompt -->
+  <div class="share-info-card">
+    <div class="share-info-q">Would you like to share a bit about yourself?</div>
+    <div class="share-info-sub">A few quick questions — age, income range, investment horizon — and Kompound will build a plan tailored to you. Takes under 60 seconds.</div>
+    <div class="share-info-btns">
+      <button class="share-info-btn yes" onclick="goToStep(7)">Yes, personalise my plan</button>
+      <button class="share-info-btn skip" onclick="goToStep(8)">Skip for now</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- STEP 7 — DASHBOARD PREVIEW                                    -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="step" id="step7">
+  <a href="/" class="logo" style="text-decoration:none">
+    <svg viewBox="0 0 44 44" width="24" height="24" fill="none"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg>
+    <span class="logo-name">Kompound</span>
+  </a>
+
+  <div class="ready-title">You're all set, Rahul. 🎉</div>
+  <div class="ready-sub">Your dashboard is ready. Kompound is already watching your portfolio.</div>
+
+  <div class="dash-mockup">
+    <div class="dm-topbar">
+      <div class="dm-greeting">Good morning, Rahul</div>
+      <div class="dm-date">Feb 23, 2026</div>
+    </div>
+    <div class="dm-hero">
+      <div>
+        <div class="dm-val">₹48,20,000</div>
+        <div class="dm-change">+₹25,70,000 (114.2%)</div>
+      </div>
+      <div class="dm-health">
+        <div class="dm-health-dot"></div>
+        2 of 9 on track
+      </div>
+    </div>
+
+    <div class="dm-action">
+      <div class="dm-action-tag">1 action needed</div>
+      <div class="dm-action-title">Switch Axis Midcap → Parag Parikh Flexi Cap</div>
+      <div class="dm-action-desc">₹/₹1 score: ₹2.80 → ₹1.20. Saves ~₹62K in missed returns.</div>
+    </div>
+
+    <!-- ₹/₹1 portfolio score strip -->
+    <div class="dm-rs-strip">
+      🎯 Portfolio ₹/₹1: <span class="dm-rs-score g">₹1.35</span> avg · Parag Parikh <span class="dm-rs-score g">₹1.20</span> · Quant Small Cap <span class="dm-rs-score g">₹1.50</span> · Axis <span class="dm-rs-score r">₹2.80</span>
+    </div>
+
+    <div class="dm-goals">
+      <div class="dm-goal">
+        <div class="dm-goal-top">
+          <div class="dm-goal-emoji">🎓</div>
+          <div class="dm-goal-name">Education</div>
+        </div>
+        <div class="dm-goal-bar"><div class="dm-goal-fill" style="width:37%;"></div></div>
+      </div>
+      <div class="dm-goal">
+        <div class="dm-goal-top">
+          <div class="dm-goal-emoji">🏠</div>
+          <div class="dm-goal-name">Home</div>
+        </div>
+        <div class="dm-goal-bar"><div class="dm-goal-fill" style="width:61%;"></div></div>
+      </div>
+      <div class="dm-goal">
+        <div class="dm-goal-top">
+          <div class="dm-goal-emoji">🌴</div>
+          <div class="dm-goal-name">Retirement</div>
+        </div>
+        <div class="dm-goal-bar"><div class="dm-goal-fill" style="width:12%; background:var(--amber-500);"></div></div>
+      </div>
+    </div>
+
+    <div class="dm-ai-bubble">
+      🧠
+      <div class="dm-ai-badge">1</div>
+    </div>
+  </div>
+
+  <div style="text-align:center;">
+    <button class="btn-primary" onclick="window.location.href='/'">
+      Back to Kompound
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <div class="trust-line" style="justify-content:center; margin-top:12px;">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      Kompound is now watching your portfolio 24/7
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<!-- STEP 8 — HERE'S WHAT KOMPOUND DOES FOR YOU                    -->
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<div class="step" id="step8">
+  <a href="/" class="logo" style="text-decoration:none">
+    <svg viewBox="0 0 44 44" width="24" height="24" fill="none"><path d="M4 40C4 40 12 38 18 30C24 22 28 14 34 8" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="6" r="3.5" fill="#22c55e"/></svg>
+    <span class="logo-name">Kompound</span>
+  </a>
+
+  <div class="step-title">Here's what Kompound does for you.</div>
+  <div class="step-sub">Starting today, your portfolio has a watchdog.</div>
+
+  <div class="commitment-list">
+    <div class="commit-item">
+      <div class="commit-icon c1">👁️</div>
+      <div class="commit-text"><strong>Watch all 9 funds every quarter</strong> against their benchmarks. If any fund underperforms, you'll know in weeks — not years.</div>
+    </div>
+    <div class="commit-item">
+      <div class="commit-icon c2">📊</div>
+      <div class="commit-text"><strong>₹/₹1 scores on every fund.</strong> Always know what you're paying per rupee of earnings — so you never overpay for hype.</div>
+    </div>
+    <div class="commit-item">
+      <div class="commit-icon c3">💸</div>
+      <div class="commit-text"><strong>Tax-optimized withdrawals.</strong> When you need money, Kompound finds the path that saves you the most in tax and exit loads.</div>
+    </div>
+    <div class="commit-item">
+      <div class="commit-icon c4">🛡️</div>
+      <div class="commit-text"><strong>Behavioral guardrails.</strong> Panic selling, bad lumpsum timing, chasing past returns — we block them before they happen.</div>
+    </div>
+  </div>
+
+  <div class="alignment-note">
+    <strong>Our alignment:</strong> We don't earn commissions. We charge 0.25% of AUM — we make money only when your portfolio grows. Zero AMC relationships. Every recommendation is in your interest.
+  </div>
+
+  <button class="btn-primary" onclick="goToStep(7)" style="width:100%; justify-content:center;">
+    Take me to my dashboard
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+</div>
+
+</div><!-- /onboarding -->
+</div><!-- /app -->
+
+<script>
+function goToStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  window.scrollTo(0, 0);
+
+  if (n === 3) startScan();
+}
+
+function checkPAN() {
+  const val = document.getElementById('panInput').value.trim();
+  const btn = document.getElementById('panBtn');
+  if (val.length >= 5) {
+    btn.style.opacity = '1';
+    btn.style.pointerEvents = 'auto';
+  } else {
+    btn.style.opacity = '0.5';
+    btn.style.pointerEvents = 'none';
+  }
+}
+
+// ── Scan animation ──
+function startScan() {
+  const status = document.getElementById('scanStatus');
+  const detail = document.getElementById('scanDetail');
+  const card = document.getElementById('fundsCard');
+  const list = document.getElementById('fundsList');
+  const ring = document.getElementById('scanRing');
+  const nextBtn = document.getElementById('scanNextBtn');
+  const flag = document.getElementById('scanFlag');
+
+  // CANONICAL FUND LIST — matches all screens
+  const funds = [
+    { name:'Kotak Flexi Cap', val:'₹7.96L', dot:'red' },
+    { name:'Quant Large & Mid Cap', val:'₹8.28L', dot:'red' },
+    { name:'Invesco India Multicap', val:'₹6.46L', dot:'red' },
+    { name:'Axis Large Cap', val:'₹4.46L', dot:'red' },
+    { name:'Axis ELSS Tax Saver', val:'₹4.44L', dot:'red' },
+    { name:'Parag Parikh Flexi Cap', val:'₹4.85L', dot:'green' },
+    { name:'Axis Midcap', val:'₹4.49L', dot:'red' },
+    { name:'Quant Small Cap', val:'₹4.24L', dot:'green' },
+    { name:'Motilal Oswal Midcap', val:'₹3.02L', dot:'red' },
+  ];
+
+  // Phase 1: Connecting
+  setTimeout(() => {
+    status.textContent = 'Holdings found. Analyzing...';
+    detail.textContent = 'Scanning 9 mutual fund investments';
+  }, 1200);
+
+  // Phase 2: Show card
+  setTimeout(() => {
+    card.style.opacity = '1';
+    list.innerHTML = '<div style="font-family:Outfit,sans-serif; font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--text-muted); margin-bottom:12px;">We found 9 funds</div>';
+    funds.forEach((f, i) => {
+      list.innerHTML += `<div class="fund-found" id="ff${i}"><div class="fund-found-dot ${f.dot}"></div><div class="fund-found-name">${f.name}</div><div class="fund-found-val">${f.val}</div></div>`;
+    });
+  }, 2000);
+
+  // Phase 3: Reveal funds one by one
+  funds.forEach((f, i) => {
+    setTimeout(() => {
+      const el = document.getElementById('ff' + i);
+      if (el) el.classList.add('show');
+    }, 2400 + i * 400);
+  });
+
+  // Phase 4: Scan complete + flag
+  setTimeout(() => {
+    status.textContent = 'Scan complete ✓';
+    status.style.color = 'var(--green-600)';
+    detail.textContent = '9 funds · ₹48.2L total · 7 issues found';
+    ring.innerHTML = '<div style="width:100%;height:100%;border-radius:50%;background:var(--green-50);border:3px solid var(--green-500);display:flex;align-items:center;justify-content:center;"><span style="font-size:32px;">✓</span></div>';
+    flag.classList.add('show');
+    nextBtn.style.display = 'inline-flex';
+    nextBtn.style.animation = 'stepIn 0.4s ease';
+  }, 4800);
+}
+
+// ── Goal selection ──
+let selectedGoals = [];
+const goalTitles = {
+  education: '🎓 Child\'s Education',
+  home: '🏠 Home Down Payment',
+  retire: '🌴 Retirement',
+  wealth: '💰 Wealth Building',
+  wedding: '💍 Wedding',
+  travel: '✈️ Travel / Experience'
+};
+
+function selectGoal(el, type) {
+  el.classList.toggle('selected');
+  if (el.classList.contains('selected')) {
+    selectedGoals.push(type);
+  } else {
+    selectedGoals = selectedGoals.filter(g => g !== type);
+  }
+
+  const detail = document.getElementById('goalDetail');
+  if (selectedGoals.length > 0) {
+    detail.classList.add('show');
+    document.getElementById('goalDetailTitle').textContent = goalTitles[selectedGoals[selectedGoals.length - 1]] + ' — Quick details';
+  } else {
+    detail.classList.remove('show');
+  }
+}
+
+
+// ── Action plan cards ──
+function apToggle(i) {
+  const card = document.getElementById('apc' + i);
+  card.classList.toggle('open');
+}
+function apYes(i) {
+  event.stopPropagation();
+  document.getElementById('apt' + i).classList.add('show');
+  document.getElementById('apk' + i).classList.remove('show');
+}
+function apNo(i) {
+  event.stopPropagation();
+  document.getElementById('apk' + i).classList.add('show');
+  document.getElementById('apt' + i).classList.remove('show');
+}
+
+// ── Fund carousel ──
+(function(){
+  const carousel = document.getElementById('fundCarousel');
+  const dotsWrap = document.getElementById('carDots');
+  const prev = document.getElementById('carPrev');
+  const next = document.getElementById('carNext');
+  if(!carousel) return;
+  const slides = Array.from(carousel.querySelectorAll('.fund-slide'));
+  const total = slides.length;
+  let cur = 0;
+  let initialised = false;
+
+  // Build dots
+  slides.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'carousel-dot' + (i===0?' active':'');
+    d.onclick = () => goTo(i);
+    dotsWrap.appendChild(d);
+  });
+
+  function getSlideWidth(){
+    // Read live width each time so it works even if step was hidden on load
+    return slides[0].getBoundingClientRect().width || carousel.offsetWidth;
+  }
+
+  function goTo(idx){
+    cur = Math.max(0, Math.min(total-1, idx));
+    const w = getSlideWidth();
+    carousel.scrollTo({ left: w * cur, behavior: initialised ? 'smooth' : 'auto' });
+    initialised = true;
+    dotsWrap.querySelectorAll('.carousel-dot').forEach((d,i) => d.classList.toggle('active', i===cur));
+    prev.classList.toggle('disabled', cur===0);
+    next.classList.toggle('disabled', cur===total-1);
+  }
+
+  window.carouselNav = function(dir){ goTo(cur + dir); };
+
+  // Sync dot when user swipes
+  let scrollTimer;
+  carousel.addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+      const w = getSlideWidth();
+      if(!w) return;
+      const idx = Math.round(carousel.scrollLeft / w);
+      if(idx !== cur){ cur = idx; dotsWrap.querySelectorAll('.carousel-dot').forEach((d,i)=>d.classList.toggle('active',i===cur)); prev.classList.toggle('disabled',cur===0); next.classList.toggle('disabled',cur===total-1); }
+    }, 80);
+  }, { passive:true });
+
+  // Init: wait until the step is visible before setting scroll position
+  const observer = new IntersectionObserver((entries) => {
+    if(entries[0].isIntersecting){ goTo(cur); observer.disconnect(); }
+  }, { threshold: 0.1 });
+  observer.observe(carousel);
+})();
+
+</script>
+
+</body>
+</html>
